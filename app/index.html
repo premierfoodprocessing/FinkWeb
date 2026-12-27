@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Fink: The Broken Links</title>
+	<meta charset='UTF-8'>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<script>
+		/* The refactored shell is now the default application. Keep the legacy
+		 * board available only through the deliberate ?classic=1 escape hatch. */
+		(function () {
+			if (!/[?&]classic=1(?:&|$)/.test(window.location.search)) {
+				window.location.replace("refactor-app.html#journey");
+			}
+		})();
+	</script>
+	<link rel="stylesheet" href="css/jquery.mobile-1.4.5.css">
+	<link rel="stylesheet" href="css/style.css?v=20260824-4">
+	<link rel="stylesheet" href="css/app-shell.css?v=20260814-1">
+	<script src="js/journey-state.js"></script>
+	<script src="jquery/main.js?v=20260824-8"></script>
+	<script src="jquery/draw.js?v=20260824-1"></script>
+	<script src="jquery/play.js?v=20260824-8"></script>
+	<script src="jquery/jquery-1.11.3.min.js"></script>
+	<script src="lib/ionic/js/ionic.bundle.js"></script>
+	<script src="lib/ngCordova/dist/ng-cordova.js"></script>
+</head>
+<body class="fink_app_body">
+<table class="fink_app_root">
+	<tr  style="padding: 0px;">
+		<th class="fink_app_root_cell" style="padding: 0px;" >
+			<div data-role="page" id="page1" class="fink_game_page" align="center" data-url="page1">
+				<div data-role="header" class="fink_game_header_surface" >
+					<h1 align="center"></h1>
+
+				<div data-role="main" class="ui-content fink_game_main" id="page-wrap" align="center" style="margin-top:0px;">
+					<div class="game_header" align="center" style="margin-top:10px">
+						<button type="button" id="game-settings-button" class="game_header_button app_top_action settings_header_button" onclick="openSettings();" aria-label="Open settings"><span class="menu_glyph" aria-hidden="true">☰</span><small>Settings</small></button>
+						<button type="button" id="game-journey-button" class="game_header_button app_top_action journey_header_button" onclick="returnToJourneyMap();" aria-label="Return to Journey map"><span aria-hidden="true">⌖</span><small>Journey map</small></button>
+
+						<h2><a id="fink_title">fink<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_3" x="0px" y="0px" viewBox="0 0 491.44 491.44" style="enable-background:new 0 0 491.44 491.44;" xml:space="preserve" width="20px" height="20px"><g><path d="M352.273,130.042c6.389,17.893,10.172,36.918,11.035,56.655c44.408,16.591,76.168,59.313,76.168,109.429   c0,64.473-52.438,116.913-116.902,116.913c-64.465,0-116.92-52.44-116.92-116.913c0-41.284,21.572-77.549,53.959-98.362   c0.029-0.823,0.188-1.622,0.188-2.452c0-18.004-5.441-34.835-14.643-49.103c-54.242,28.129-91.465,84.712-91.465,149.917   c0,93.111,75.771,168.873,168.881,168.873c93.113,0,168.865-75.762,168.865-168.873   C491.44,213.165,431.236,144.134,352.273,130.042z" fill="#006DF0"/><path d="M51.959,195.312c0-64.472,52.459-116.911,116.904-116.911c5.063,0,9.996,0.432,14.896,1.054   c57.441,7.354,102.022,56.447,102.022,115.858c0,61.102-44.149,92.049-53.891,98.316c-0.014,0.854-0.256,1.645-0.256,2.498   c0,18.117,5.461,34.916,14.643,49.103c17.887-9.277,44.447-27.439,63.363-56.927c18.359-28.62,28.104-59.617,28.104-92.991   c0-85.828-64.434-156.761-147.422-167.355c-7.041-0.902-14.178-1.517-21.459-1.517C75.754,26.44,0,102.202,0,195.312   c0,82.979,60.215,152.018,139.209,166.095c-6.387-17.846-10.17-36.848-11.047-56.641C83.736,288.176,51.959,245.444,51.959,195.312   z" fill="#006DF0"/></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg>link </a></h2>
+						<small id="simulation-status" class="simulation_status" aria-live="polite"></small>
+					</div>
+					<div id="journey-battle-scene" class="journey_battle_scene" hidden aria-hidden="true"></div>
+					<div id="select1" class="match_status" align="center">
+						<div id="score" class="match_scores">
+							<span id="fink_player1_score"></span>
+							<span id="fink_player2_score"></span>
+						</div>
+						<div class="match_players">
+							<button name="player1" id="player1" class="btn_red" data-loading="true"><span class="player_loading">Loading...</span></button>
+							<small class="match_versus">vs</small>
+							<button name="player2" id="player2" class="btn_yellow" data-loading="true"><span class="player_loading">Loading...</span></button>
+						</div>
+						<div id="rescue-token-status" class="rescue_token_status" aria-live="polite">
+							<span class="rescue_team rescue_team_red"><strong id="rescue-red">0</strong><span>Red</span><span class="silver_key_icon" aria-hidden="true">🔑</span></span>
+							<span class="rescue_team rescue_team_yellow"><strong id="rescue-yellow">0</strong><span>Yellow</span><span class="silver_key_icon" aria-hidden="true">🔑</span></span>
+						</div>
+					</div>
+					<h2 class="turn_status"><a id="nextplayer"></a></h2>
+					<div>
+						<div id="inserttable" class="game_board_shell" align="center"></div>
+					</div>
+					<div id="match-game-settings" class="match_settings" align="center">
+						<button name="fink" id="fink" class="btn_select1"></button>
+						<button name="level" id="level" class="btn_select1"></button>
+					</div>
+					<div class="fink_game_controls">
+								<div id="gofink_button" style="margin-top:10px" align="center">
+									<a href="javascript:void(0)" id="gofink_button1" class="game_start_button" aria-label="Start game" onclick="handleGameControl();"><span aria-hidden="true"></span>
+									</a>
+								</div>
+
+						<div id="fink_players" style="display:none;">
+							<a id="fink_player1"></a>vs<a id="fink_player2"></a>
+						</div>
+							<div id="fink_play_level" style="display:none;" >
+							<a id="fink_play"></a><a id="fink_level"></a>
+						</div>
+
+						<div id="reload_button" style="margin-top:10px" align="centre">
+							<h2  align="center">
+								<a id="reload" href ="javascript:void(0)" style="padding-left:10px;padding-right:10px;padding-top:0px;padding-bottom:0px;" value="Reload Page" onclick="playjump();reloadfink();"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_5" x="0px" y="0px" width="50px" height="50px" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;display:none;" xml:space="preserve"><g><g id="cancel"><path d="M255,0C114.75,0,0,114.75,0,255s114.75,255,255,255s255-114.75,255-255S395.25,0,255,0zM382.5,346.8l-35.7,35.7L255,290.7l-91.8,91.8l-35.7-35.7l91.8-91.8l-91.8-91.8l35.7-35.7l91.8,91.8l91.8-91.8l35.7,35.7L290.7,255L382.5,346.8z" fill="#D80027"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a>
+							</h2>
+						</div>
+						<button type="button" id="spectator-toggle" class="ui-corner-all btn spectator_toggle" aria-pressed="false" onclick="toggleSpectatorMode();">Pause simulation</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="light" align="center" class="white_content fink_dialog_surface">
+				<header class="dialog_header">
+					<button type="button" id="settings-about" class="dialog_header_action" onclick="openSettingsChild('help');">About</button>
+					<h2>Settings</h2>
+					<button type="button" id="settings-close" class="dialog_close" aria-label="Close Settings" onclick="closeSettings();">×</button>
+				</header>
+				<h2 class="settings_dialog_heading">
+				<table class="settings_header_table">
+					<tr>
+						<th>
+							<button type="button" id="close-settings" aria-label="Close settings" style="padding:0 30% 0 0;background:transparent;border:0;cursor:pointer;" onclick="closeSettings();"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_5" x="0px" y="30px" width="30px" height="50px" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve"><g><g id="cancel"><path d="M255,0C114.75,0,0,114.75,0,255s114.75,255,255,255s255-114.75,255-255S395.25,0,255,0z M382.5,346.8l-35.7,35.7    L255,290.7l-91.8,91.8l-35.7-35.7l91.8-91.8l-91.8-91.8l35.7-35.7l91.8,91.8l91.8-91.8l35.7,35.7L290.7,255L382.5,346.8z" fill="#D80027"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></button>
+						</th>
+						<th class="settings_title">
+							settings 
+						</th>
+						<th>
+							<a href = "javascript:void(0)" style="margin-left:10%;padding-left:0px;padding-right:5px;padding-top:0px;padding-bottom:0px;" onclick = "document.getElementById('boards').style.display='block';document.getElementById('fade').style.display='block'"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" width="30px" height="30px" viewBox="0 0 31.744 31.744" style="enable-background:new 0 0 31.744 31.744;" xml:space="preserve"><g><g><path d="M15.872,0C7.12,0,0,7.12,0,15.872c0,8.752,7.12,15.873,15.872,15.873s15.872-7.12,15.872-15.873    C31.744,7.12,24.624,0,15.872,0z M15.872,29.173c-7.333,0-13.3-5.968-13.3-13.301c0-7.333,5.966-13.3,13.3-13.3s13.3,5.966,13.3,13.3C29.171,23.205,23.205,29.173,15.872,29.173z" fill="#006DF0"/><path d="M15.872,6.099c-5.389,0-9.773,4.384-9.773,9.773c0,5.389,4.384,9.773,9.773,9.773c5.389,0,9.772-4.385,9.772-9.773    C25.645,10.484,21.26,6.099,15.872,6.099z M15.872,23.072c-3.971,0-7.201-3.229-7.201-7.201c0-3.971,3.231-7.201,7.201-7.201    c3.97,0,7.2,3.23,7.2,7.201C23.072,19.843,19.842,23.072,15.872,23.072z" fill="#006DF0"/><circle cx="15.872" cy="15.872" r="3.783" fill="#006DF0"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a><a href = "javascript:void(0)" style="margin-left:0%;padding-left:5px;padding-right:5px;padding-top:0px;padding-bottom:0px;" value="help Page" onclick="document.getElementById('help').style.display='block';document.getElementById('fade').style.display='block'"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" width="30px" height="30px" viewBox="0 0 95.334 95.334" style="enable-background:new 0 0 95.334 95.334;" xml:space="preserve"><g><path d="M47.667,0C21.341,0,0.001,21.341,0.001,47.667s21.34,47.667,47.666,47.667s47.666-21.341,47.666-47.667S73.993,0,47.667,0z    M53.015,83.251c0,0.854-0.693,1.548-1.549,1.548h-7.611c-0.855,0-1.549-0.693-1.549-1.548v-6.838c0-0.854,0.693-1.548,1.549-1.548   h7.611c0.855,0,1.549,0.693,1.549,1.548V83.251z M61.342,50.376c-4.519,3.867-8.085,6.919-8.256,16.878   c-0.015,0.846-0.704,1.521-1.548,1.521h-7.742c-0.415,0-0.813-0.166-1.104-0.461c-0.291-0.297-0.451-0.696-0.445-1.11   c0.229-14.946,7.059-20.792,12.046-25.06c3.817-3.269,5.366-4.755,5.366-8.772c0-6.617-5.383-12-11.999-12   c-6.358,0-11.62,4.969-11.979,11.313c-0.047,0.819-0.726,1.46-1.546,1.46h-7.75c-0.421,0-0.822-0.17-1.114-0.473   c-0.292-0.303-0.448-0.71-0.434-1.13c0.444-12.341,10.47-22.008,22.823-22.008c12.593,0,22.837,10.245,22.837,22.837 C70.497,42.54,65.421,46.885,61.342,50.376z" fill="#933EC5"/></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a>
+						</th>
+					</tr>
+				</table>
+				</h2>
+					<div class="settings_appearance_control">
+	<select name="s_appearance" id="s_appearance" class="ui-corner-all btn settings_select" aria-label="Appearance" onchange="previewAppearance();">
+							<option value="light">Light mode</option>
+							<option value="dark">Dark mode</option>
+						</select>
+					</div>
+					<div class="settings_setup_overview">
+						<section class="play_path_panel" aria-labelledby="play-path-title">
+							<h3 id="play-path-title">How would you like to play?</h3>
+							<div class="play_path_actions">
+								<button type="button" onclick="choosePlayPath('hero');"><strong>Hero's Journey</strong><small>Your main solo battle</small></button>
+								<button type="button" onclick="choosePlayPath('friend');"><strong>Play with a friend</strong><small>Two players on this device</small></button>
+								<button type="button" onclick="choosePlayPath('watch');"><strong>Watch a battle</strong><small>Computer vs Computer</small></button>
+							</div>
+						</section>
+						<section class="detailed_setup_panel" aria-labelledby="detailed-setup-title">
+							<h3 id="detailed-setup-title">Detailed match setup</h3>
+							<div class="match_setup_grid">
+								<div class="match_setup_control player_setup_control">
+									<select name="s_player1" id="s_player1" class="btn_red compact_player_select" aria-label="Player 1">
+										<option value="player1">Player 1</option>
+										<option value="computer1">Red Computer</option>
+									</select>
+								</div>
+								<div class="match_setup_control player_setup_control">
+									<select name="s_player2" id="s_player2" class="btn_yellow compact_player_select" aria-label="Player 2">
+										<option value="player2">Player 2</option>
+										<option value="computer2">Yellow Computer</option>
+									</select>
+								</div>
+								<div id="select2" class="match_setup_control">
+									<select name="s_singleMulti" id="s_singleMulti" class="ui-corner-all btn settings_select" aria-label="Play mode" onchange="selectSimulatedPlay();">
+										<option value="single">Mode - Single</option>
+										<option value="continuous">Mode - Continuous</option>
+										<option value="simulated">Mode - Simulated</option>
+									</select>
+								</div>
+								<div id="select4" class="match_setup_control">
+									<select name="s_fink" id="s_fink" class="ui-corner-all btn settings_select" aria-label="Links">
+										<option value="4">Links - 4</option>
+										<option value="5">Links - 5</option>
+										<option value="6">Links - 6</option>
+									</select>
+								</div>
+								<div class="match_setup_control">
+									<select name="S_level" id="s_level" class="ui-corner-all btn settings_select" aria-label="Power">
+										<option value="easy">Power - Easy</option>
+										<option value="medium">Power - Normal</option>
+										<option value="hard">Power - Hard</option>
+										<option value="very hard">Power - Very Hard</option>
+									</select>
+								</div>
+								<div class="match_setup_control">
+									<select name="s_computerPace" id="s_computerPace" class="ui-corner-all btn settings_select" aria-label="Speed">
+										<option value="relaxed">Speed - Relaxed</option>
+										<option value="normal">Speed - Normal</option>
+										<option value="fast">Speed - Fast</option>
+										<option value="rapid">Speed - Rapid</option>
+									</select>
+								</div>
+							</div>
+						</section>
+					</div>
+					<div id="settings-actions" class="settings_actions">
+						<div class="settings_startup_control">
+							<select name="s_settingEnable" id="s_settingEnable" class="ui-corner-all btn settings_select" aria-label="Setting Startup">
+								<option value="on">Setting Startup - Open</option>
+								<option value="off">Setting Startup - Closed</option>
+							</select>
+						</div>
+						<button type="button" id="journey-map" class="ui-corner-all btn" onclick="returnToJourneyMap();">Journey map</button>
+						<button type="button" id="audio-settings" class="ui-corner-all btn" onclick="openSettingsChild('audio');">Audio settings</button>
+						<button type="button" id="open-scoreboard" class="ui-corner-all btn" onclick="openSettingsChild('boards');">Scoreboard</button>
+					</div>
+				<div>
+				</div>
+			</div>
+
+			<div id="boards" align="center" class="white_content5 fink_dialog_surface fink_dialog_panel" style="margin-top:1px;">
+				<header class="dialog_header">
+					<span aria-hidden="true"></span>
+					<h2>Scoreboard</h2>
+					<button type="button" class="dialog_close" aria-label="Close Scoreboard" onclick="closeScoreboard();">×</button>
+				</header>
+				<h2>
+					<table >
+						<tr>
+							<th style="background-color: white;"><a href = "javascript:void(0)" style="padding-left:10px;padding-right:10px;padding-top:0px;padding-bottom:0px;" value="close page" onclick="document.getElementById('boards').style.display='none';document.getElementById('fade').style.display='block'"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_5" x="0px" y="0px" width="30px" height="30px" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve"><g><g id="cancel"><path d="M255,0C114.75,0,0,114.75,0,255s114.75,255,255,255s255-114.75,255-255S395.25,0,255,0z M382.5,346.8l-35.7,35.7    L255,290.7l-91.8,91.8l-35.7-35.7l91.8-91.8l-91.8-91.8l35.7-35.7l91.8,91.8l91.8-91.8l35.7,35.7L290.7,255L382.5,346.8z" fill="#D80027"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a></th>
+							<th style="background-color: white;"> score board </th>
+						</tr>
+					</table>
+				</h2>
+				<div class="scoreboard_table_wrap">
+					<p id="scoreboard-empty" class="scoreboard_empty">No scores yet. Finish a game to start your leaderboard.</p>
+					<table id="scores" align="center" style="width:100%;margin-top:10px;">
+						<tr align="center" style="width:100%;padding:0px;" >
+							<th style="font-size:14px;">mode</th><th style="font-size:14px;">name</th><th style="font-size:14px;">win</th><th style="font-size:14px;">score</th><th style="font-size:14px;">keys</th></font>
+						</tr>	
+					</table>
+				</div>
+				<div>
+					<button type="button" id="reset-scoreboard" class="ui-corner-all btn scoreboard_reset" onclick="resetScoreboard();">Reset scoreboard</button>
+				</div>
+				<div id="scoreboard-reset-confirm" class="scoreboard_confirm" role="dialog" aria-modal="true" aria-labelledby="scoreboard-reset-title" aria-describedby="scoreboard-reset-message" hidden>
+					<div class="scoreboard_confirm_card fink_dialog_surface fink_dialog_card">
+						<span class="scoreboard_confirm_icon" aria-hidden="true">!</span>
+						<h3 id="scoreboard-reset-title">Clear the scoreboard?</h3>
+						<p id="scoreboard-reset-message">This removes every score, player profile, and Rescue Token. This cannot be undone.</p>
+						<div class="scoreboard_confirm_actions">
+							<button type="button" id="cancel-scoreboard-reset" class="scoreboard_confirm_cancel" onclick="cancelScoreboardReset();">Cancel</button>
+							<button type="button" id="confirm-scoreboard-reset" class="scoreboard_confirm_ok" onclick="confirmScoreboardReset();">OK</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="winnerAnnouncement" class="white_content3 winner_announcement fink_dialog_surface fink_dialog_panel" role="status" aria-live="assertive">
+				<div id="winnerAnnouncementPiece"></div>
+				<h2 id="winnerAnnouncementText"></h2>
+				<p id="winnerAnnouncementGame" class="winner_announcement_game"></p>
+				<button id="journey-result-recovery" class="journey_result_recovery" type="button" onclick="showJourneyResultNow();" hidden>Continue Journey</button>
+			</div>
+
+			<div id="drawPrompt" class="white_content2 post_game_panel draw_prompt fink_dialog_surface fink_dialog_panel" role="dialog" aria-modal="true" aria-labelledby="draw-title">
+				<h2 id="draw-title">It's a draw</h2>
+				<p>The path has nowhere left to go. Ready to link again?</p>
+				<button type="button" class="ui-corner-all btn" onclick="replayDraw();">Play again</button>
+			</div>
+
+			<div id="saveWinner" align="center" class="white_content2 post_game_panel fink_dialog_surface fink_dialog_panel" role="dialog" aria-modal="true" aria-labelledby="post-game-title">
+				<div class="winner_result_heading">
+					<h2 id="post-game-title">The winner is</h2>
+					<span id="winner" aria-label="Winning piece"></span>
+				</div>
+				<div  align="center" style="height:60%;">
+				<table class="winner_name_control" style="margin-top:10px;">
+				<tr>	
+					<th><div class="winner_name_shell"><input align="center" type="text" id="newPlayerName" name="newPlayerName" placeholder="add your name" style="background-color: white; margin:1px;padding:5px;"></div></th>
+					<th><a href = "javascript:void(0)" style="padding-left:10px;padding-right:10px;padding-top:0px;padding-bottom:0px;" id="addButton" value="addButton" onclick = "addNewPlayer();reloadfink();document.getElementById('saveWinner').style.display='none';document.getElementById('fade').style.display='none'"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_6" x="0px" y="0px" width="30px" height="30px" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve"><g><g id="add-circle"><path d="M255,0C114.75,0,0,114.75,0,255s114.75,255,255,255s255-114.75,255-255S395.25,0,255,0z M382.5,280.5h-102v102h-51v-102    h-102v-51h102v-102h51v102h102V280.5z" fill="#006DF0"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a>
+					</th>
+				</tr>
+				</table>
+					<button type="button" id="saveScoreButton" class="ui-corner-all btn winner_name_control" onclick="saveWinnerScore();">Save score</button>
+					<p id="scoreSaveStatus" class="score_save_status" aria-live="polite"><span id="scoreSaveMessage"></span></p>
+					<div class="post_game_actions">
+						<button type="button" class="ui-corner-all btn journey_continue_button" onclick="continueJourney();">Continue journey</button>
+						<button type="button" class="ui-corner-all btn" onclick="playAgain();">Play again</button>
+						<button type="button" class="ui-corner-all btn" onclick="openPostGameScoreboard();">Scoreboard</button>
+						<button type="button" class="ui-corner-all btn" onclick="openPostGameSettings();">Settings</button>
+					</div>
+				</div>
+				<div>
+				</div>	
+			</div>
+
+			<div id="singleMulti" align="center" class="white_content3 play_message fink_dialog_surface fink_dialog_panel">
+				<div>
+				</div>
+			</div>
+
+			<div id="compWin" align="center" class="white_content3 fink_dialog_surface fink_dialog_panel" style="margin-top:1px;">
+				<div style="margin-top:20%;">
+				</div>
+			</div>
+
+			<div id="frontPage" align="center" class="image">
+				<img src='images/splash1.png' class='stretch' alt='fink v1.0.4'/>
+				<h1 id='start' align='center' style='color:black'> fink v1.0.4 </h1></image>
+			</div>
+
+			<div id="help" class="white_content5 compact_panel how_to_panel fink_dialog_surface fink_dialog_panel" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
+				<header class="how_to_header">
+					<button type="button" class="dialog_close" aria-label="Close How to Play" onclick="closeSettingsChild('help');">×</button>
+					<div>
+						<h2 id="how-to-title">How to Play Fink</h2>
+						<p>Build your line before your opponent builds theirs.</p>
+					</div>
+				</header>
+				<ol class="how_to_steps">
+					<li><strong>Choose your players.</strong> Play against a friend, the computer, or let two computer players compete.</li>
+					<li><strong>Take the opening turn.</strong> Red starts the first game, then Yellow, alternating each game. Place the first piece on any empty square.</li>
+					<li><strong>Follow the link.</strong> Every later move must touch the previous piece, including diagonally.</li>
+					<li><strong>Complete your line.</strong> Be first to connect 4, 5, or 6 of your pieces horizontally, vertically, or diagonally.</li>
+				</ol>
+				<section class="about_story" aria-labelledby="broken-links-story-title">
+					<h3 id="broken-links-story-title">The Story of the Broken Links</h3>
+					<div id="about-story-copy" class="about_story_copy"></div>
+					<div class="about_story_actions">
+						<button type="button" onclick="narrateAboutStory();">Play story narration</button>
+						<button type="button" onclick="playIntroScene();">Play intro scene</button>
+						<span id="about-story-status" role="status" aria-live="polite"></span>
+					</div>
+				</section>
+				<div class="link_example" aria-label="Example showing red and yellow linked pieces">
+					<span class="fink_piece red_piece"></span><span class="fink_piece yellow_piece"></span><span class="fink_piece red_piece"></span><span class="fink_piece yellow_piece"></span>
+				</div>
+				<section class="how_to_options" aria-label="Game options">
+					<div><h3>Single play</h3><p>Play one game using your selected link target and difficulty. After the result, Play again or New Game starts a clean rematch with the same setup.</p></div>
+					<div><h3>Continuous play</h3><p>Keep playing through increasingly challenging levels until the run ends.</p></div>
+					<div><h3>Simulated play</h3><p>Automatically watch Computer Red and Computer Yellow play progressive rounds.</p></div>
+					<div><h3>Difficulty</h3><p>Finkputer power rises from Easy 5/10 to Very Hard 10/10.</p></div>
+					<div><h3>Speed of play</h3><p>Relaxed, Normal, Fast, and Rapid change how quickly computer turns arrive.</p></div>
+					<div><h3>Silver keys</h3><p>Click the obstacle to use a key and clear it. Spending a key uses your turn.</p></div>
+				</section>
+				<button type="button" id="victory-wall-button" class="victory_wall_button" onclick="openVictoryWall();">Victory Wall of Fame</button>
+				<p class="how_to_tip"><strong>Tip:</strong> Watch the most recently placed piece—it determines where the next move can go.</p>
+				<section class="about_danger_zone" aria-labelledby="about-reset-title">
+					<h3 id="about-reset-title">Start over</h3>
+					<p>Need a completely fresh game? This permanently removes journey progress, heroes, Rescue Tokens, scores, and saved settings from this device.</p>
+					<button type="button" id="about-hard-reset" class="about_hard_reset" onclick="openHardResetConfirmation();">Reset all progress</button>
+					<div id="about-hard-reset-confirm" class="about_reset_confirm" role="alertdialog" aria-modal="true" aria-labelledby="about-reset-confirm-title" hidden>
+						<strong id="about-reset-confirm-title">Erase everything on this device?</strong>
+						<span>This cannot be undone or recovered. Your journey, heroes, keys, scores, and settings will be deleted.</span>
+						<div class="about_reset_actions">
+							<button type="button" onclick="cancelHardReset();">Cancel</button>
+							<button type="button" class="about_reset_confirm_button" onclick="confirmHardReset();">Erase everything</button>
+						</div>
+					</div>
+				</section>
+				<div class="legacy_help_content" aria-hidden="true">
+				<h2>
+					<table>
+						<tr>
+							<th style="background-color: white;"><a href = "javascript:void(0)" style="padding-left:5px;padding-right:5px;padding-top:0px;padding-bottom:0px;" value="Reload Page" onclick="document.getElementById('help').style.display='none';document.getElementById('fade').style.display='block'"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_5" x="0px" y="0px" width="30px" height="30px" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve"><g><g id="cancel"><path d="M255,0C114.75,0,0,114.75,0,255s114.75,255,255,255s255-114.75,255-255S395.25,0,255,0z M382.5,346.8l-35.7,35.7    L255,290.7l-91.8,91.8l-35.7-35.7l91.8-91.8l-91.8-91.8l35.7-35.7l91.8,91.8l91.8-91.8l35.7,35.7L290.7,255L382.5,346.8z" fill="#D80027"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a></th>
+							<th style="background-color: white;"> how to fink </th>
+						</tr>
+					</table>
+				</h2><p>
+				<div>
+					<div align="center" style="height:95%;">
+						<table>
+							<tr><th ><h5>fink</h5></th><th ><h5>fink+link is a simple 2 player game of wits. Battle it out with a friend or the computer to see who is the boss in 2 dimentional logical linking.</h5></th></tr>
+							<tr><th ><h5>players</h5></th><th ><h5>You can start a game by selecting Computer instead of Player 1 or Computer instead of Player 2, you can even get the computer to battle intself in a Computer vs Computer mode.</h5></th></tr>
+							<tr><th ><h5>mode</h5></th><th ><h5>There are two main mode, Single or Continous. Play a fast paced single game with a friend or against the computer.<br><br>In Continous mode vs Computer, game difficulty goes from easy to very hard until you loose - It is inevitable -</h5></th></tr>
+							<tr><th ><h5>links</h5></th><th ><h5>choose to start your play linking 4, 5 or 6 links, simple</h5></th></tr>
+							<tr><th ><h5>levels</h5></th><th ><h5>Finkputer power rises from Easy 5/10 to Normal 7/10, Hard 9/10 and Very Hard 10/10.</h5></th></tr>
+							<tr><th ><h5>settings</h5></th><th ><h5>set this to hide once you are happy with all your settings</h5></th></tr>
+							<tr><th ><h5>audio</h5></th><th ><h5>choose to low or high volume sound or just mute the sound as you like it.</h3></th></tr>
+						</table>			
+					</div>		
+				</div>
+				</div>
+			</div>
+
+			<div id="victory-wall" class="white_content5 compact_panel victory_wall_panel fink_dialog_surface fink_dialog_panel" role="dialog" aria-modal="true" aria-labelledby="victory-wall-title">
+				<header class="dialog_header">
+					<span aria-hidden="true"></span>
+					<h2 id="victory-wall-title">Victory Wall of Fame</h2>
+					<button type="button" class="dialog_close" aria-label="Close Victory Wall of Fame" onclick="closeSettingsChild('victory-wall');">×</button>
+				</header>
+				<p class="victory_wall_intro">Each completed 15-battle Realm adds a victory reel to its player's wall.</p>
+				<div id="victory-wall-reels" class="victory_wall_reels"></div>
+				<p id="victory-wall-status" class="victory_wall_status" role="status" aria-live="polite"></p>
+			</div>
+
+			<div id="audio" align="center" class="white_content4 compact_panel fink_dialog_surface fink_dialog_panel">
+				<header class="dialog_header">
+					<span aria-hidden="true"></span>
+					<h2>Audio settings</h2>
+					<button type="button" class="dialog_close" aria-label="Close Audio settings" onclick="closeSettingsChild('audio');">×</button>
+				</header>
+				<h2>
+					<table>
+						<tr>
+							<th  style="background-color: white;"><a href = "javascript:void(0)"  style="padding-left:1px;padding-right:10px;padding-top:0px;padding-bottom:0px;" value="Reload Page" onclick="document.getElementById('audio').style.display='none';document.getElementById('fade').style.display='block'"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_5" x="0px" y="0px" width="30px" height="30px" viewBox="0 0 510 510" style="enable-background:new 0 0 510 510;" xml:space="preserve"><g><g id="cancel"><path d="M255,0C114.75,0,0,114.75,0,255s114.75,255,255,255s255-114.75,255-255S395.25,0,255,0z M382.5,346.8l-35.7,35.7    L255,290.7l-91.8,91.8l-35.7-35.7l91.8-91.8l-91.8-91.8l35.7-35.7l91.8,91.8l91.8-91.8l35.7,35.7L290.7,255L382.5,346.8z" fill="#D80027"/></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg></a></th>
+							<th  style="background-color: white;"> audio settings </th>
+						</tr>
+					</table>
+				</h2><br>
+				<div>
+					<div align="center" style="height:90%; overflow-y: auto;">
+						<div style="margin-top:10px;"><audio id="blip" style="width: 90%; min-height: 32px;" controls><source src="sound/blip.wav" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="jump" style="width: 90%; min-height: 32px;" controls><source src="sound/jump.wav" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio autoplay="false" loop="loop" id="builddafunk1" style="width: 90%; min-height: 32px;" controls><source src="sound/builddafunk1.wav" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="supermegahappytimes1" style="width: 90%; min-height: 32px;" controls><source src="sound/supermegahappytimes1.wav" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="drumroll_tada_sound" style="width: 90%; min-height: 32px;" controls><source src="sound/drumroll_tada_sound.mp3" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="grand_drumroll_tada_sound" style="width: 90%; min-height: 32px;" controls><source src="sound/grand_drumroll_tada_sound.mp3" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="monster_roar_sound" style="width: 90%; min-height: 32px;" controls><source src="sound/monster_roar_sound.mp3" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="monster_wisper_sound" style="width: 90%; min-height: 32px;" controls><source src="sound/monster_wisper_sound.mp3" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;"><audio id="tribal_percussion_action_sound" style="width: 90%; min-height: 32px;" controls><source src="sound/tribal_percussion_action_sound.mp3" type="audio/mpeg"></audio></div>
+						<div style="margin-top:10px;margin-bottom:10px;">
+						<button id="mute-btn" class="ui-corner-all btn" onclick="enableMute();setLocalstorageMuteTrue();updateMuteButtonState();" type="button" aria-pressed="false">🔕 mute sound</button>
+						<button id="enable-btn" class="ui-corner-all btn" onclick="disableMute();setLocalstorageMuteFalse();updateMuteButtonState();" type="button" aria-pressed="false">🔊 enable sound</button>
+						</div>
+						<div style="margin-top:10px;margin-bottom:10px;">
+							<button id="audio-vol-low" class="ui-corner-all btn" onclick="volumelow();setLocalstorageVolLow();updateVolumeIndicators();" type="button">▼ low sound</button>
+							<button id="audio-vol-high" class="ui-corner-all btn" onclick="volumehigh();setLocalstorageVolHigh();updateVolumeIndicators();" type="button">▲ high sound</button>
+						</div>
+					</div>
+					<div>
+						
+					</div>
+				</div>
+			</div>
+
+			<div id="hero-gate" class="hero_gate" role="dialog" aria-modal="true" aria-labelledby="hero-gate-title" aria-describedby="hero-gate-copy" hidden>
+				<div class="hero_gate_card fink_dialog_surface fink_dialog_card">
+					<span class="hero_gate_icon" aria-hidden="true">◆</span>
+					<h2 id="hero-gate-title">Choose your hero</h2>
+					<p id="hero-gate-copy">Journey needs one named hero to face the Computer.</p>
+					<div id="existing-hero-field" class="hero_gate_field" hidden>
+						<label for="journey-hero-select">Your heroes</label>
+						<div class="hero_select_shell">
+							<select id="journey-hero-select"></select>
+						</div>
+					</div>
+					<div class="hero_gate_field">
+						<div class="hero_name_input_shell">
+							<input id="journey-hero-name" type="text" maxlength="24" autocomplete="name" aria-label="Enter your hero name" placeholder="Enter your hero name">
+						</div>
+					</div>
+					<p id="hero-gate-status" class="hero_gate_status" role="status" aria-live="polite"></p>
+					<div class="hero_gate_actions">
+						<button type="button" class="hero_gate_cancel" onclick="cancelHeroGate();">Not now</button>
+						<button type="button" id="hero-gate-confirm" class="hero_gate_confirm" onclick="confirmHeroGate();">Enter Journey</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="startup-path" class="startup_path" role="dialog" aria-modal="true" aria-labelledby="startup-path-title" aria-describedby="startup-path-copy" hidden>
+				<div id="startup-cinematic" class="startup_cinematic">
+					<button type="button" class="cinematic_skip" onclick="skipStartupIntro();">Skip Intro</button>
+					<div class="cinematic_village" aria-hidden="true">
+						<img src="images/journey-map-world-v1.png" alt="" class="cinematic_world_art">
+						<img src="images/fink-monster-v1.png" alt="" class="cinematic_world_fink">
+					</div>
+					<div class="cinematic_gateway">
+						<p class="startup_path_eyebrow">A quiet realm. For now.</p>
+						<h2 id="startup-path-title">Choose your path</h2>
+						<p id="startup-path-copy">Begin the repair—or enjoy a quick classic Fink.</p>
+						<div class="startup_path_actions">
+							<button type="button" class="startup_path_quick" onclick="chooseQuickPlay();">Quick Play</button>
+							<button type="button" id="begin-journey-path" class="startup_path_journey" onclick="startStartupCinematic();">Begin Journey</button>
+						</div>
+					</div>
+					<div class="cinematic_briefing" hidden>
+						<p class="startup_path_eyebrow">Fink: The Broken Links</p>
+						<h2>The Realm Has Lost Its Links</h2>
+						<p id="cinematic-read-along" class="cinematic_subtitle cinematic_read_along" aria-label="Narration transcript"></p>
+						<div class="cinematic_narration_controls">
+							<span id="cinematic-narration-status" role="status" aria-live="polite">Preparing narration…</span>
+							<button type="button" onclick="replayStartupNarration();">Replay narration</button>
+						</div>
+					</div>
+				</div>
+				<div id="startup-path-choice" class="startup_path_card fink_dialog_surface fink_dialog_card" hidden>
+					<span class="startup_path_icon" aria-hidden="true">∞</span>
+					<p class="startup_path_eyebrow">The Realm needs you</p>
+					<h2>Choose your path</h2>
+					<p>Begin the repair—or enjoy a quick classic Fink.</p>
+					<div class="startup_path_actions">
+						<button type="button" id="quick-play-path" class="startup_path_quick" onclick="chooseQuickPlay();">Quick Play</button>
+						<button type="button" id="journey-path" class="startup_path_journey" onclick="chooseJourneyPath();">Continue Journey</button>
+					</div>
+				</div>
+			</div>
+			<p id="journey-entry-notice" class="journey_entry_notice" role="status" aria-live="polite" hidden></p>
+
+			<div id="rescue-key-confirm" class="rescue_confirm" role="dialog" aria-modal="true" aria-labelledby="rescue-key-title" aria-describedby="rescue-key-message" hidden>
+				<div class="scoreboard_confirm_card rescue_confirm_card fink_dialog_surface fink_dialog_card">
+					<span class="scoreboard_confirm_icon rescue_confirm_icon silver_key_icon" aria-hidden="true">🔑</span>
+					<h3 id="rescue-key-title">Use a silver key?</h3>
+					<p id="rescue-key-message">Spend one silver key to clear this monster. This uses your turn.</p>
+					<div class="scoreboard_confirm_actions rescue_confirm_actions">
+						<button type="button" id="cancel-rescue-key" class="scoreboard_confirm_cancel" onclick="cancelHumanRescueUnlock();">Cancel</button>
+						<button type="button" id="confirm-rescue-key" class="rescue_confirm_ok" onclick="confirmHumanRescueUnlock();">OK</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="paused-match-confirm" class="rescue_confirm" role="dialog" aria-modal="true" aria-labelledby="paused-match-title" aria-describedby="paused-match-message" hidden>
+				<div class="scoreboard_confirm_card rescue_confirm_card fink_dialog_surface fink_dialog_card">
+					<span class="scoreboard_confirm_icon rescue_confirm_icon" aria-hidden="true">↺</span>
+					<h3 id="paused-match-title">Saved game found</h3>
+					<p id="paused-match-message">Resume the paused game for this matchup, or start a fresh board.</p>
+					<div class="scoreboard_confirm_actions rescue_confirm_actions">
+						<button type="button" class="scoreboard_confirm_cancel" onclick="startFreshPausedMatch();">Start new game</button>
+						<button type="button" class="rescue_confirm_ok" onclick="resumePausedMatch();">Resume saved game</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="fade" class="black_overlay">
+			</div>
+		</th>
+	</tr>
+</table>	
+<script>
+
+//showPopup();
+startgame();
+
+var aud1 = document.getElementById("blip");
+var aud2 = document.getElementById("jump");
+var aud3 = document.getElementById("winner");
+var aud4 = document.getElementById("builddafunk1");
+//var aud5 = document.getElementById("endofroundbanter");
+var aud6 = document.getElementById("supermegahappytimes1");
+var aud7 = document.getElementById("drumroll_tada_sound");
+var aud8 = document.getElementById("grand_drumroll_tada_sound");
+var aud9 = document.getElementById("monster_roar_sound");
+var aud10 = document.getElementById("monster_wisper_sound");
+var aud11 = document.getElementById("tribal_percussion_action_sound");
+
+var vol = readAudioSetting("vol", "0.2", ["0.2", "1.0"]);
+if (vol == "1.0") {
+	volumehigh();
+} else {
+	volumelow();
+}
+updateVolumeIndicators();
+
+var mute = readAudioSetting("mute", "false", ["true", "false"]);
+if (mute == "true") {
+	enableMute();
+}
+
+</script>
+</body>
+</html>

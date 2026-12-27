@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fink: The Broken Links</title>
+  <link rel="stylesheet" href="css/style.css?v=20260824-4">
+  <style>
+    .refactor_preview { min-height: 100vh; padding: 10px 10px 16px; box-sizing: border-box; color: #f4fbff; background: #071e2d; font-family: Arial, sans-serif; text-align: center; }
+    .refactor_preview h1 { position: static; grid-column: 2; margin: 0; overflow: hidden; color: #d8f7fb; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+    .refactor_header { width: min(calc(100% - 20px), 680px); min-height: 44px; margin: 0 auto 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; align-items: center; }
+    .refactor_matchup { display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); align-items: center; gap: 8px; width: min(calc(100% - 20px), 680px); margin: 0 auto 8px; }
+    .refactor_player { min-height: 42px; border: 2px solid #6ec4d2; border-radius: 24px; display: grid; place-items: center; font-weight: bold; color: #111; }
+    .refactor_red { background: linear-gradient(#fa553f, #cc170a); }
+    .refactor_yellow { background: linear-gradient(#f5f590, #f5f508); }
+    .refactor_turn { width: min(calc(100% - 20px), 680px); min-height: 38px; margin: 6px auto; display: grid; place-items: center; box-sizing: border-box; border: 2px solid #6ec4d2; border-radius: 22px; background: #123f5a; color: #d8f7fb; font-weight: bold; }
+    .refactor_turn[data-side="red"] { border-color: #ff8577; background: linear-gradient(#fa553f, #cc170a); color: #111; }
+    .refactor_turn[data-side="yellow"] { border-color: #ffffbd; background: linear-gradient(#f5f590, #f5f508); color: #111; }
+    .refactor_status_pills { width: min(calc(100% - 20px), 680px); margin: 10px auto 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .refactor_status_pill { min-height: 38px; display: grid; place-items: center; border: 2px solid #6ec4d2; border-radius: 22px; box-sizing: border-box; background: #168db6; color: white; font: 14px Arial, sans-serif; white-space: nowrap; }
+    .refactor_board .cells { min-height: 0; }
+    .refactor_start { width: min(43%, 220px); min-height: 44px; margin: 12px auto; border: 0; border-radius: 24px; background: linear-gradient(#34b84a, #008000); color: white; font: bold 16px Arial, sans-serif; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 8px rgba(0,80,0,.28); }
+    .refactor_start[hidden] { display: none; }
+    .refactor_replay { width: min(60%, 260px); min-height: 44px; margin: 12px auto; border: 2px solid #d8f7fb; border-radius: 24px; background: #123f5a; color: white; font: bold 16px Arial, sans-serif; cursor: pointer; }
+    .refactor_replay[hidden] { display: none; }
+    .refactor_journey_return { display: block; width: fit-content; margin: 4px auto 8px; color: #d8f7fb; font: bold 13px Arial, sans-serif; }
+    .refactor_journey_return[hidden] { display: none; }
+    .refactor_status { min-height: 24px; color: #d8f7fb; font-size: 14px; }
+    .refactor_ad_footer { position: fixed; right: 0; bottom: 0; left: 0; z-index: 8; min-height: 52px; display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; align-items: center; gap: 10px; padding: 6px 12px; box-sizing: border-box; border-top: 2px solid #31566a; background: #061b29; color: #d8b34a; font: italic 12px Georgia, serif; }
+    .refactor_ad_slot { min-height: 22px; border: 1px solid #d8b34a; border-radius: 12px; }
+    .refactor_settings_button, .refactor_more_button { min-height: 40px; padding: 0 15px; border: 2px solid #6ec4d2; border-radius: 22px; background: #123f5a; color: white; font: bold 14px Arial, sans-serif; }
+    .refactor_settings_button { grid-column: 1; justify-self: start; cursor: pointer; }
+    .refactor_dialog_backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.58); }
+    .refactor_dialog_backdrop[hidden] { display: none; }
+    .refactor_dialog { width: min(100%, 340px); box-sizing: border-box; padding: 12px; border: 2px solid #6ec4d2; border-radius: 14px; background: #071e2d; color: #f4fbff; box-shadow: 0 14px 36px rgba(0,0,0,.5); }
+    .refactor_dialog h2 { position: static; margin: 0 0 8px; color: #d8f7fb; font: bold 18px Arial, sans-serif; }
+    .refactor_dialog label { display: grid; gap: 3px; margin: 7px 0; text-align: left; font-size: 12px; }
+    .refactor_dialog label[hidden] { display: none !important; }
+    .refactor_dialog select { min-height: 34px; padding: 0 7px; border: 1px solid #6ec4d2; border-radius: 8px; background: #f4fbff; color: #071e2d; font: 14px Arial, sans-serif; }
+    .refactor_dialog_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .refactor_dialog_actions button, .refactor_confirmation_actions button { min-height: 42px; border: 0; border-radius: 21px; background: #168db6; color: white; font: bold 14px Arial, sans-serif; cursor: pointer; }
+    .refactor_dialog_actions button:first-child, .refactor_confirmation_actions button:first-child { background: #008000; }
+    .refactor_dialog_note { margin: 4px 0 0; color: #b9d5df; font-size: 11px; line-height: 1.25; }
+    .refactor_confirmation_actions { display: grid; gap: 9px; margin-top: 16px; }
+    .refactor_confirmation_actions button:last-child { background: #31566a; }
+    @media (max-height: 900px) {
+      .refactor_header, .refactor_matchup, .refactor_turn, .refactor_status_pills, .refactor_board { width: min(calc(100% - 20px), calc(100vh - 350px)); min-width: 220px; }
+    }
+    @supports (height: 100dvh) {
+      @media (max-height: 900px) {
+        .refactor_header, .refactor_matchup, .refactor_turn, .refactor_status_pills, .refactor_board { width: min(calc(100% - 20px), calc(100dvh - 350px)); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="refactor_preview">
+    <header class="refactor_header">
+      <button id="refactor-settings" class="refactor_settings_button" type="button">Settings</button>
+      <h1>fink<span aria-hidden="true">∞</span>link</h1>
+    </header>
+    <section class="refactor_matchup" aria-label="Players">
+      <div id="refactor-red-player" class="refactor_player refactor_red">Player 1</div><strong>VS</strong><div id="refactor-yellow-player" class="refactor_player refactor_yellow">Player 2</div>
+    </section>
+    <p id="refactor-turn" class="refactor_turn" aria-live="polite">Ready to start</p>
+    <div id="refactor-board" class="game_board_shell refactor_board" aria-label="Fink board"></div>
+    <section class="refactor_status_pills" aria-label="Match settings">
+      <div id="refactor-links-pill" class="refactor_status_pill">Links · 4</div>
+      <div id="refactor-power-pill" class="refactor_status_pill">Power · Easy</div>
+      <div id="refactor-speed-pill" class="refactor_status_pill">Speed · Normal</div>
+    </section>
+    <button id="refactor-start" class="refactor_start" type="button">Start game</button>
+    <button id="refactor-replay" class="refactor_replay" type="button" hidden>Play again</button>
+    <p id="refactor-status" class="refactor_status" aria-live="polite"></p>
+    <a id="refactor-journey-return" class="refactor_journey_return" href="journey.html" hidden>← Return to Journey map</a>
+  </main>
+  <footer id="ad-slot" class="ad_slot refactor_ad_footer" data-rotation-seconds="30" aria-label="Sponsored banner area">
+    <span id="sponsor-ad-label" class="ad_label">Sponsored</span>
+    <button type="button" id="sponsor-ad-card" class="sponsor_ad_card" aria-label="Sponsored message"></button>
+    <small id="sponsor-ad-status" class="sponsor_ad_status" aria-live="polite"></small>
+  </footer>
+  <div id="refactor-settings-dialog" class="refactor_dialog_backdrop" hidden>
+    <form id="refactor-settings-form" class="refactor_dialog" aria-labelledby="refactor-settings-heading">
+      <h2 id="refactor-settings-heading">Game settings</h2>
+      <label id="refactor-matchup-row">Players
+        <select id="refactor-matchup" name="matchup">
+          <option value="friend">Player vs Player</option>
+          <option value="journey" disabled>Journey vs Computer — from Journey map</option>
+        </select>
+      </label>
+      <label>Links to win
+        <select id="refactor-link-target" name="linkTarget">
+          <option value="4">4 links</option>
+          <option value="5">5 links</option>
+          <option value="6">6 links</option>
+        </select>
+      </label>
+      <label id="refactor-human-player-row" hidden>Human player
+        <select id="refactor-human-player" name="humanPlayer"></select>
+      </label>
+      <label id="refactor-difficulty-row" hidden>Computer difficulty
+        <select id="refactor-difficulty" name="difficulty">
+          <option value="easy">Easy</option><option value="medium">Normal</option><option value="hard">Hard</option><option value="very hard">Very Hard</option>
+        </select>
+      </label>
+      <label id="refactor-pace-row" hidden>Computer speed
+        <select id="refactor-pace" name="pace">
+          <option value="relaxed">Relaxed</option><option value="normal">Normal</option><option value="fast">Fast</option><option value="rapid">Rapid</option>
+        </select>
+      </label>
+      <p id="refactor-computer-note" class="refactor_dialog_note">Computer moves use the isolated refactor controller and are cancelled when this match changes.</p>
+      <div class="refactor_dialog_actions"><button type="submit">Apply</button><button id="refactor-settings-cancel" type="button">Cancel</button></div>
+    </form>
+  </div>
+  <div id="refactor-confirmation-dialog" class="refactor_dialog_backdrop" hidden>
+    <section class="refactor_dialog" aria-labelledby="refactor-confirmation-heading">
+      <h2 id="refactor-confirmation-heading">Start a new game?</h2>
+      <p id="refactor-confirmation-copy">Your current game is still in progress.</p>
+      <div id="refactor-confirmation-actions" class="refactor_confirmation_actions"></div>
+    </section>
+  </div>
+  <div id="refactor-profile-dialog" class="refactor_dialog_backdrop" hidden>
+    <form id="refactor-profile-form" class="refactor_dialog" aria-labelledby="refactor-profile-heading">
+      <h2 id="refactor-profile-heading">Save your win</h2>
+      <p id="refactor-profile-copy">Give this winning player a name to keep 5 keys.</p>
+      <label>Your name <input id="refactor-profile-name" required maxlength="24" autocomplete="nickname"></label>
+      <div class="refactor_dialog_actions"><button type="submit">Save name · 5 keys</button></div>
+    </form>
+  </div>
+  <script src="js/game-core.js?v=20261019-1"></script>
+  <script src="js/match-session.js?v=20261020-4"></script>
+  <script src="js/match-store.js?v=20261019-1"></script>
+  <script src="js/profile-store.js?v=20261019-1"></script>
+  <script src="js/anonymous-player.js?v=20261011-1"></script>
+  <script src="js/anonymous-identity.js?v=20261025-1"></script>
+  <script src="js/journey-store.js?v=20260825-3"></script>
+  <script src="js/computer-engine.js?v=20260909-1"></script>
+  <script src="js/monetization.js?v=20261019-1"></script>
+  <script src="js/refactor-classic.js?v=20260825-1"></script>
+</body>
+</html>

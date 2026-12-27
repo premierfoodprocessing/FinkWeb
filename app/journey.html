@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Fink: The Broken Links</title>
+	<script>
+		/* Direct visits to the Journey page join the canonical shell. */
+		window.location.replace("refactor-app.html#journey");
+	</script>
+	<script>
+		(function () {
+			var appearance = "light";
+			try { appearance = localStorage.getItem("appearance") === "dark" ? "dark" : "light"; } catch (error) {}
+			document.documentElement.setAttribute("data-appearance", appearance);
+		})();
+	</script>
+	<link rel="stylesheet" href="css/journey.css?v=20260826-3">
+	<link rel="stylesheet" href="css/app-shell.css?v=20260814-1">
+	<link rel="stylesheet" href="css/style.css?v=20260819-2">
+</head>
+<body>
+	<main class="journey_shell">
+		<header class="journey_header">
+			<a id="journey-origin-action" class="round_button app_top_action" href="index.html?classic=1" aria-label="Open classic Fink"><span aria-hidden="true">⌂</span><small>Classic Fink</small></a>
+			<div class="journey_heading">
+				<h1 id="realm-title" class="realm_title">Realm 1</h1>
+			</div>
+			<div id="journey-hero-badge" class="journey_hero_badge" aria-live="polite">
+				<span id="journey-hero-avatar" class="journey_hero_avatar" aria-hidden="true">?</span>
+				<strong id="journey-hero-name">Hero</strong>
+				<small id="journey-hero-keys"><span class="silver_key_icon" aria-hidden="true">🔑</span> 0 Silver Keys</small>
+			</div>
+		</header>
+
+		<section class="world_map" aria-label="Journey through the broken realm">
+			<div class="journey_scroll_track">
+				<div class="world_canvas" aria-hidden="true">
+					<img src="images/journey-map-world-v1.png" alt="">
+				</div>
+				<div id="map-completed-encounters" class="map_completed_encounters" aria-label="Completed Journey encounters"></div>
+				<button id="map-current-encounter" class="map_current_encounter" type="button" aria-label="Explore current Journey encounter">
+					<span class="battle_pips" aria-hidden="true"></span>
+					<span class="encounter_core" aria-hidden="true"><b>◆</b><i></i></span>
+					<span class="encounter_monster monster_village monster_index_0" aria-hidden="true"></span>
+				</button>
+				<div id="map-future-encounters" class="map_future_encounters" aria-label="Future Journey encounters"></div>
+				<div class="mission_overlay">
+				<section class="mission_card" aria-labelledby="mission-title">
+					<div class="mission_heading_row"><h2 id="mission-title"></h2></div>
+					<div class="mission_summary">
+						<p class="mission_refrain">Your road continues.</p>
+						<p id="mission-story"></p>
+						<p id="battle-progress" class="battle_progress"></p>
+						<p id="mission-obstacles" class="mission_obstacles"></p>
+					</div>
+				</section>
+				<div class="mission_actions" aria-label="Mission actions">
+					<button id="view-checkpoint" class="preview_button" type="button">Explore</button>
+					<a id="try-refactor-journey-battle" class="preview_button" href="refactor-app.html#journey">Refactored Journey</a>
+					<a id="play-journey-battle" class="play_button" href="index.html?journey=1">Battle</a>
+				</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="journey-crossover" class="journey_crossover" role="dialog" aria-modal="true" aria-labelledby="journey-crossover-title" hidden>
+			<div class="celebration_fireworks" aria-hidden="true">
+				<span class="celebration_burst burst_1">✹</span><span class="celebration_burst burst_2">✷</span><span class="celebration_burst burst_3">✦</span><span class="celebration_burst burst_4">✹</span><span class="celebration_burst burst_5">✷</span><span class="celebration_burst burst_6">✦</span><span class="celebration_burst burst_7">✹</span><span class="celebration_burst burst_8">✷</span><span class="celebration_burst burst_9">✦</span><span class="celebration_burst burst_10">✹</span><span class="celebration_burst burst_11">✷</span><span class="celebration_burst burst_12">✦</span>
+				<span class="celebration_streamer streamer_1">▪</span><span class="celebration_streamer streamer_2">▪</span><span class="celebration_streamer streamer_3">▪</span><span class="celebration_streamer streamer_4">▪</span><span class="celebration_streamer streamer_5">▪</span><span class="celebration_streamer streamer_6">▪</span>
+			</div>
+			<div class="journey_crossover_card">
+				<div class="crossover_scene" aria-hidden="true">
+					<span class="crossover_firework crossover_firework_one">✹</span>
+					<span class="crossover_firework crossover_firework_two">✷</span>
+					<span class="crossover_firework crossover_firework_three">✦</span>
+					<span class="crossover_confetti crossover_confetti_one">▪</span><span class="crossover_confetti crossover_confetti_two">▪</span><span class="crossover_confetti crossover_confetti_three">▪</span><span class="crossover_confetti crossover_confetti_four">▪</span>
+					<span class="crossover_spark crossover_spark_one">✦</span>
+					<span class="crossover_spark crossover_spark_two">✧</span>
+					<span class="crossover_hero">⚔</span>
+					<img src="images/fink-monster-v1.png" class="crossover_monster" alt="">
+					<span class="crossover_blast">✹</span>
+					<span class="crossover_fire crossover_fire_one"></span><span class="crossover_fire crossover_fire_two"></span>
+					<span class="crossover_civility">⌂</span>
+				</div>
+				<p class="eyebrow">Mission complete</p>
+				<p class="crossover_fanfare" aria-live="polite">🎺 Dan dan dan daaaan! 🎺</p>
+				<h2 id="journey-crossover-title"></h2>
+				<p id="journey-crossover-copy"></p>
+				<p class="crossover_cheer">Hurra! Hurra! Hear hear for the hero!</p>
+				<button id="journey-crossover-close" class="play_button journey_crossover_continue" type="button">Continue Journey</button>
+			</div>
+		</section>
+
+		<section id="checkpoint-view" class="checkpoint_view" aria-labelledby="checkpoint-title" hidden>
+			<div id="checkpoint-scene" class="checkpoint_scene" aria-hidden="true">
+				<div class="checkpoint_scene_art" aria-hidden="true"></div>
+				<img class="village_explore_art" src="images/quiet-village-explore-v1.png" alt="">
+				<img class="mill_explore_art" src="images/burning-mill-explore-v1.png" alt="">
+				<div class="village_chaos">
+					<i class="village_fire"></i><i class="village_fire"></i><i class="village_fire"></i><i class="village_fire"></i><i class="village_fire"></i><i class="village_fire"></i>
+					<i class="village_smoke"></i><i class="village_smoke"></i><i class="village_smoke"></i>
+					<img class="village_fink" src="images/fink-monster-v1.png" alt="">
+				</div>
+				<span id="checkpoint-monster" class="checkpoint_monster monster_index_0" aria-hidden="true"></span>
+				<div id="checkpoint-battle-pips" class="checkpoint_battle_pips battle_pips" aria-hidden="true"></div>
+				<div class="scene_sky"><i></i><i></i><i></i></div>
+				<div class="scene_landmark"><span></span></div>
+				<div class="scene_activity"><i></i><i></i><i></i></div>
+				<div class="scene_ground"></div>
+			</div>
+			<div class="checkpoint_copy">
+				<p id="checkpoint-kicker" class="eyebrow"></p>
+				<h2 id="checkpoint-title"></h2>
+				<p id="checkpoint-status" class="checkpoint_status"></p>
+				<p id="checkpoint-story"></p>
+				<div class="checkpoint_intel">
+					<div><small>World activity</small><strong id="checkpoint-activity"></strong></div>
+					<div><small>Link effect</small><strong id="checkpoint-effect"></strong></div>
+				</div>
+				<div class="checkpoint_actions">
+					<button id="back-to-map" class="map_button" type="button">← Back to map</button>
+					<a id="enter-checkpoint-battle" class="play_button" href="index.html?journey=1">Battle</a>
+					<button id="locked-checkpoint" class="map_button locked_button" type="button" disabled hidden>Locked</button>
+				</div>
+			</div>
+		</section>
+
+		<section id="journey-introduction" class="journey_introduction" role="dialog" aria-modal="true" aria-labelledby="journey-introduction-title" hidden>
+			<div class="journey_story_card">
+				<p class="eyebrow">A mildly heroic emergency</p>
+				<h2 id="journey-introduction-title">The Realm Has Lost Its Links</h2>
+				<div class="journey_story_copy">
+					<p>Once upon a perfectly connected realm, every road led somewhere useful, every bridge behaved itself, and even the village gossip had reliable links.</p>
+					<p>Then the Finks arrived.</p>
+					<p>Nobody knows why they broke the realm’s links. Some blame ancient magic. Others blame poor Wi-Fi. Either way, ten lands are disconnected, monsters are sitting where roads ought to be, and the royal repair team has gone for lunch.</p>
+					<p>That leaves you.</p>
+					<p class="journey_story_finale">Rebuild the links, outthink the Finkputer, rescue the realm—and try not to become the weakest link.</p>
+				</div>
+				<div class="journey_story_actions">
+					<button id="skip-journey-introduction" class="preview_button" type="button">Skip</button>
+					<button id="begin-journey" class="play_button" type="button">Begin Journey</button>
+				</div>
+			</div>
+		</section>
+	</main>
+
+
+	<!-- Audio elements in journey scope -->
+	<audio id="monster_roar_sound" preload="auto"><source src="sound/monster_roar_sound.mp3" type="audio/mpeg"></audio>
+	<audio id="monster_wisper_sound" preload="auto"><source src="sound/monster_wisper_sound.mp3" type="audio/mpeg"></audio>
+
+	<script src="js/journey-state.js?v=20260812-1"></script>
+	<script src="js/journey.js?v=20260819-3"></script>
+</body>
+</html>

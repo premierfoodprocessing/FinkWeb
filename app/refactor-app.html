@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fink Link</title>
+  <link rel="stylesheet" href="css/style.css?v=20260830-1">
+  <link rel="stylesheet" href="css/journey.css?v=20260911-1">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    .refactor_app_shell { flex: 1 1 auto; min-height: 0; padding: 8px 8px 0 8px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; color: #f4fbff; background: #071e2d; font-family: Arial, sans-serif; }
+    .refactor_app_header, .refactor_app_view { width: min(100%, 680px); margin: 0 auto; }
+    .refactor_app_header { display: flex; justify-content: center; align-items: center; gap: 0; min-height: 40px; padding: 4px 8px; }
+    .refactor_app_header h1 { position: static; top: auto; left: auto; width: auto; margin: 0; color: #d8f7fb; font: italic 16px Georgia, serif; white-space: nowrap; text-align: center; }
+    .refactor_app_view { flex: 1 1 auto; min-height: 0; height: auto; margin-top: 8px; padding: 8px; box-sizing: border-box; overflow: hidden; border: 2px solid #12bcd4; border-radius: 18px; background: rgba(18,63,90,.45); }
+    .refactor_app_view[data-app-view="home"] { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+    .refactor_app_view[hidden] { display: none !important; }
+    .refactor_app_view h2 { margin: 0 0 5px; color: #d8f7fb; font-size: 18px; }
+    .refactor_app_note { color: #b9d5df; line-height: 1.45; }
+    .refactor_result_announcement { width: min(100%, var(--refactor-board-edge, 680px)); min-height: 34px; box-sizing: border-box; margin: 7px auto 4px; padding: 8px 12px; border: 2px solid #f4c542; border-radius: 14px; background: rgba(7,30,45,.92); color: #fff2a6; font: bold 14px/1.3 Arial, sans-serif; text-align: center; text-shadow: 0 0 8px rgba(244,197,66,.85); box-shadow: 0 0 12px rgba(244,197,66,.35); }
+    .refactor_result_announcement[hidden] { display: none; }
+    .refactor_board_mode {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 2px auto 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .refactor_board_mode > span { margin-right: 2px; opacity: 0.75; }
+    .refactor_board_mode button {
+      min-width: 52px;
+      min-height: 36px;
+      padding: 5px 12px;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .refactor_board_mode button[aria-pressed="true"] {
+      background: currentColor;
+      color: var(--refactor-page-bg, #fff);
+    }
+    .refactor_battle_board_stage { position: relative; width: var(--refactor-board-edge, 680px); max-width: 100%; margin: 0 auto; }
+    .refactor_battle_backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; display: flex; align-items: center; justify-content: space-between; pointer-events: none; opacity: .28; }
+    .refactor_battle_backdrop_figure { position: absolute; top: 3%; width: 48%; height: 94%; background-repeat: no-repeat; background-size: 500% 200%; filter: saturate(.8) drop-shadow(0 8px 12px rgba(0,0,0,.65)); }
+    .refactor_battle_backdrop_hero { left: -5%; background-image: url("images/fink-hero-avatar-atlas-v1.png"); background-position: 0 0; }
+    .refactor_battle_backdrop_monster { right: -5%; width: 52%; background-image: url("images/journey-monsters-atlas-v3.png"); background-size: 1000% 100%; background-position: 0 0; }
+    .refactor_battle_board_stage > .game_board_shell { position: relative; z-index: 2; width: 100%; background: rgba(7,30,45,.82); }
+    .refactor_victory_video { position: absolute; inset: 0; z-index: 5; display: block; width: 100%; height: 100%; margin: 0; border: 2px solid #f4c542; border-radius: 14px; box-sizing: border-box; background: rgba(7,30,45,.96); box-shadow: 0 0 0 3px rgba(244,197,66,.22), 0 8px 20px rgba(0,0,0,.65); object-fit: contain; }
+    .refactor_victory_video[hidden] { display: none; }
+    .refactor_shell_players { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); gap: 6px; align-items: center; width: min(100%, 680px); margin: 0 auto 5px; text-align: center; }
+    .refactor_shell_player { min-height: 38px; display: grid; place-items: center; border: 2px solid #6ec4d2; border-radius: 22px; color: #111; font: bold 13px Arial, sans-serif; }
+    .refactor_shell_player { display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .fink_identity_avatar, .fink_piece_avatar { display: inline-block; flex: 0 0 auto; background-repeat: no-repeat; background-position-y: center; }
+    .fink_identity_avatar.hero-atlas, .fink_piece_avatar.hero-atlas { background-image: url("images/fink-hero-avatar-atlas-v1.png"); background-size: 500% 200%; }
+    .fink_identity_avatar.monster-atlas, .fink_piece_avatar.monster-atlas { background-image: url("images/journey-monsters-atlas-v3.png"); background-size: 1000% 100%; }
+    .fink_identity_avatar { width: 24px; height: 24px; border: 1px solid rgba(255,255,255,.8); border-radius: 50%; background-color: rgba(7,30,45,.5); }
+    .fink_piece_avatar { position: absolute; inset: 15%; z-index: 1; border-radius: 50%; pointer-events: none; }
+    .fink_player_dot { background: #111; border: 2px solid #f4fbff; border-radius: 50%; box-sizing: border-box; }
+    .fink_monster_avatar { filter: drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
+    .cells { position: relative; }
+    .refactor_shell_red { background: linear-gradient(#fa553f, #cc170a); }
+    .refactor_shell_yellow { background: linear-gradient(#f5f590, #f5f508); }
+    .refactor_shell_turn { width: min(100%, 680px); min-height: 34px; margin: 4px auto; display: grid; place-items: center; border: 2px solid #6ec4d2; border-radius: 20px; box-sizing: border-box; background: #123f5a; color: #d8f7fb; font: bold 13px Arial, sans-serif; }
+    .refactor_shell_turn[data-side="red"] { background: linear-gradient(#fa553f, #cc170a); color: #111; }
+    .refactor_shell_turn[data-side="yellow"] { background: linear-gradient(#f5f590, #f5f508); color: #111; }
+    .refactor_shell_pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: min(100%, 680px); margin: 6px auto 3px; }
+    .refactor_shell_pill { min-height: 34px; display: grid; place-items: center; border: 2px solid #6ec4d2; border-radius: 20px; background: #168db6; color: white; font: 12px Arial, sans-serif; white-space: nowrap; }
+    .refactor_battle_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 420px); margin: 7px auto 3px; }
+    .refactor_battle_actions.is-single { display: block; width: min(100%, 220px); }
+    .refactor_battle_actions.is-single .refactor_shell_start { width: 100%; }
+    .refactor_shell_start, .refactor_shell_return { min-height: 40px; border: 2px solid #d8f7fb; border-radius: 22px; color: white; font: bold 14px Arial, sans-serif; cursor: pointer; }
+    .refactor_shell_start { background: linear-gradient(#34b84a, #008000); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 8px rgba(0,80,0,.28); }
+    .refactor_battle_actions.is-single .refactor_simulation_pause { display: block; width: 100%; margin-top: 8px; }
+    .refactor_battle_actions.refactor_simulation_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 300px); }
+    .refactor_simulation_actions .refactor_simulation_pause { width: 100%; min-height: 34px; margin: 0; padding: 4px 6px; border-radius: 18px; font-size: 12px; }
+    .refactor_simulation_actions #refactor-classic-start { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
+    .refactor_shell_return { background: #168db6; }
+    .refactor_shell_start[hidden] { display: none; }
+    .refactor_audio_choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 430px; margin: 12px auto; }
+    .refactor_audio_choice { min-height: 48px; border: 2px solid #6ec4d2; border-radius: 24px; background: #123f5a; color: #f4fbff; font: bold 14px Arial, sans-serif; cursor: pointer; }
+    .refactor_audio_choice.is-selected { border-color: #f4c542; box-shadow: 0 0 0 3px rgba(244,197,66,.85), inset 0 0 0 1px #fff1a8; }
+    .refactor_mode_action { display: block; width: min(100%, 300px); min-height: 44px; margin: 8px auto 14px; border: 2px solid #6ec4d2; border-radius: 22px; background: #168db6; color: white; font: bold 14px Arial, sans-serif; cursor: pointer; }
+    .refactor_mode_action.is-selected, .refactor_header_control.is-selected, .refactor_shell_return.is-selected { border-color: #f4c542; box-shadow: 0 0 0 3px rgba(244,197,66,.85), inset 0 0 0 1px #fff1a8, 0 0 14px rgba(244,197,66,.55); }
+    #refactor-report-status { position: fixed; inset: 50% auto auto 50%; z-index: 90; width: min(88vw, 420px); transform: translate(-50%, -50%); margin: 0; padding: 18px 20px; border: 3px solid #f4c542; border-radius: 18px; background: rgba(7,30,45,.97); color: #fff2a6; box-shadow: 0 0 0 4px rgba(244,197,66,.22), 0 12px 36px rgba(0,0,0,.7); text-align: center; font-weight: bold; }
+    #refactor-report-status[hidden] { display: none; }
+    a.refactor_mode_action { box-sizing: border-box; text-align: center; text-decoration: none; padding: 12px 8px; }
+    .refactor_game_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 560px); margin: 0 auto 10px; }
+    .refactor_game_actions .refactor_mode_action { width: 100%; margin: 0; }
+    .refactor_settings_view { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+    .refactor_settings_view > h2 { margin-top: 0; }
+    .refactor_settings_view .refactor_game_actions { gap: 5px; margin-bottom: 7px; }
+    .refactor_settings_view .refactor_mode_action { min-height: 36px; margin: 0; padding: 5px 6px; border-radius: 18px; font-size: 12px; }
+    .refactor_settings_view .refactor_app_note { margin: 3px auto; font-size: 12px; line-height: 1.25; text-align: center; }
+    .refactor_settings_view .refactor_audio_choices { gap: 6px; margin: 6px auto; }
+    .refactor_settings_view .refactor_audio_choice { min-height: 38px; border-radius: 19px; font-size: 12px; }
+    .refactor_rescue_keys { max-width: 430px; margin: 14px auto 8px; padding: 12px; border: 2px solid #6ec4d2; border-radius: 14px; background: rgba(7,30,45,.72); }
+    .refactor_rescue_keys h2 { margin: 0 0 7px; text-align: center; }
+    .refactor_rescue_keys label { display: block; margin: 8px 0 4px; color: #eafaff; font: bold 12px Arial, sans-serif; }
+    .refactor_rescue_keys select { box-sizing: border-box; width: 100%; min-height: 36px; padding: 5px 8px; border: 2px solid #6ec4d2; border-radius: 9px; background: #f4fbff; color: #071e2d; font: bold 13px Arial, sans-serif; }
+    .refactor_rescue_keys .refactor_app_note { margin: 5px 0; }
+    .refactor_rescue_keys .refactor_audio_choices { margin: 8px 0; }
+    .refactor_rescue_keys .refactor_audio_choice { min-height: 40px; }
+    .refactor_rescue_keys .refactor_rescue_confirm { display: flex; align-items: flex-start; gap: 7px; text-align: left; line-height: 1.35; }
+    .refactor_rescue_keys .refactor_rescue_confirm input { margin-top: 2px; }
+    .refactor_rescue_keys .refactor_rescue_status { padding: 8px; border-radius: 8px; background: rgba(0,0,0,.25); overflow-wrap: anywhere; }
+    .refactor_saved_choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 340px); margin: 8px auto; }
+    .refactor_saved_choice button { min-height: 38px; border: 2px solid #d8f7fb; border-radius: 20px; background: #123f5a; color: white; font: bold 13px Arial, sans-serif; cursor: pointer; }
+    .refactor_classic_heading { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 5px; text-align: center; }
+    .refactor_classic_heading h2 { margin: 0; }
+    .refactor_classic_progress { min-height: 16px; margin: 2px 0; color: #d8f7fb; font: bold 11px Arial, sans-serif; text-align: center; }
+    html[data-appearance="light"] .refactor_classic_progress { color: #123f5a; }
+    .refactor_classic_setup { display: flex; justify-content: center; align-items: center; gap: 5px; min-height: 30px; color: #d8f7fb; font: 12px Arial, sans-serif; white-space: nowrap; }
+    .refactor_classic_setup select { min-height: 32px; padding: 0 8px; border: 2px solid #6ec4d2; border-radius: 16px; background: #f4fbff; color: #071e2d; font: bold 13px Arial, sans-serif; }
+    .refactor_classic_dialog { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: rgba(0,0,0,.62); }
+    .refactor_classic_dialog[hidden] { display: none; }
+    .refactor_classic_dialog form { width: min(100%, 330px); padding: 16px; box-sizing: border-box; border: 2px solid #6ec4d2; border-radius: 16px; background: #071e2d; color: #f4fbff; box-shadow: 0 16px 38px rgba(0,0,0,.55); }
+    .refactor_classic_dialog label { display: grid; gap: 5px; margin: 10px 0; font: 13px Arial, sans-serif; }
+    .refactor_classic_dialog input, .refactor_classic_dialog select { min-height: 38px; padding: 0 8px; border: 1px solid #6ec4d2; border-radius: 8px; background: #f4fbff; color: #071e2d; font: 16px Arial, sans-serif; }
+    .refactor_classic_dialog_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .refactor_classic_dialog_actions button { min-height: 40px; border: 2px solid #d8f7fb; border-radius: 22px; color: white; font: bold 13px Arial, sans-serif; cursor: pointer; }
+    .refactor_classic_dialog_actions button[type="submit"] { background: linear-gradient(#34b84a, #008000); }
+    .refactor_classic_dialog_actions button[type="button"] { background: #123f5a; }
+    .refactor_checkin_overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 14px; box-sizing: border-box; background: rgba(2,11,18,.78); }
+    .refactor_checkin_overlay[hidden] { display: none; }
+    .refactor_checkin_card { width: min(100%, 520px); padding: 16px; box-sizing: border-box; border: 3px solid #f4c542; border-radius: 24px; background: radial-gradient(circle at 50% 0, #1d6b80, #071e2d 70%); color: #f4fbff; box-shadow: 0 16px 44px rgba(0,0,0,.68), inset 0 0 24px rgba(18,188,212,.16); text-align: center; }
+    .refactor_checkin_card h2 { margin: 2px 0 4px; color: #f4c542; font: bold 21px Georgia, serif; }
+    .refactor_checkin_card p { margin: 5px 0; color: #d8f7fb; font-size: 13px; }
+    .refactor_checkin_subtitle { color: #b9d5df !important; }
+    .refactor_checkin_calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 14px 0 10px; }
+    .refactor_checkin_day { min-width: 0; min-height: 80px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; padding: 5px 2px; box-sizing: border-box; border: 1px solid #31566a; border-radius: 13px; background: rgba(7,30,45,.76); color: #b9d5df; font: bold 10px Arial, sans-serif; }
+    .refactor_checkin_day.is-today { border-color: #f4c542; box-shadow: 0 0 0 2px rgba(244,197,66,.25), 0 0 12px rgba(244,197,66,.28); color: #fff2a6; }
+    .refactor_checkin_day.is-checked { background: linear-gradient(180deg, rgba(19,107,111,.96), rgba(7,49,62,.96)); border-color: #6ec4d2; color: #d8f7fb; }
+    .refactor_checkin_date { font-size: 10px; }
+    .refactor_checkin_monster { position: relative; display: block; width: 34px; height: 34px; border: 2px solid #f4c542; border-radius: 50%; background-color: #123f5a; background-repeat: no-repeat; background-position: center; background-size: contain; box-shadow: 0 0 8px rgba(244,197,66,.35); filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+    .refactor_checkin_day.is-checked .refactor_checkin_monster { filter: grayscale(.25) saturate(.8) drop-shadow(0 2px 2px rgba(0,0,0,.55)); opacity: .82; }
+    .refactor_checkin_status { min-height: 18px; color: #fff2a6 !important; font-weight: bold; }
+    .refactor_checkin_close { min-height: 38px; width: min(100%, 230px); margin-top: 5px; border: 2px solid #d8f7fb; border-radius: 21px; background: #168db6; color: #fff; font: bold 13px Arial, sans-serif; cursor: pointer; }
+    html[data-appearance="light"] .refactor_checkin_card { background: radial-gradient(circle at 50% 0, #d8f7fb, #f7fdff 72%); color: #123f5a; }
+    html[data-appearance="light"] .refactor_checkin_card p { color: #123f5a; }
+    html[data-appearance="light"] .refactor_checkin_subtitle { color: #526873 !important; }
+    html[data-appearance="light"] .refactor_checkin_day { border-color: #9fc4cf; background: #e6f4f8; color: #526873; }
+    html[data-appearance="light"] .refactor_checkin_day.is-checked { background: #c7e9ed; border-color: #278aa8; color: #123f5a; }
+    .refactor_exit_preview { display: block; width: max-content; margin: 18px auto 0; color: #d8f7fb; font: 12px Arial, sans-serif; }
+    .refactor_sponsor_footer { min-height: 52px; display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; align-items: center; gap: 10px; padding: 6px 12px; box-sizing: border-box; border-top: 2px solid #31566a; background: #061b29; color: #d8b34a; font: italic 12px Georgia, serif; }
+    .refactor_sponsor_slot { min-height: 22px; border: 1px solid #d8b34a; border-radius: 12px; }
+    .refactor_release_stamp { flex: 0 0 auto; margin: 3px 0 0; color: #88aab7; font: 11px/1 Arial, sans-serif; letter-spacing: .04em; text-align: center; }
+    html[data-appearance="light"] .refactor_app_shell { color: #123f5a; background: #eaf6fa; }
+    html[data-appearance="light"] .refactor_app_header h1 { color: #075675; }
+    html[data-appearance="light"] .refactor_header_control { border-color: #278aa8; color: #123f5a; background: #ffffff; }
+    html[data-appearance="light"] .refactor_app_view { border-color: #278aa8; background: rgba(255,255,255,.9); box-shadow: inset 0 0 24px rgba(39,138,168,.08); }
+    html[data-appearance="light"] .refactor_app_view h2 { color: #075675; }
+    html[data-appearance="light"] .refactor_app_note { color: #526873; }
+    html[data-appearance="light"] .refactor_shell_turn { border-color: #278aa8; background: #e6f4f8; color: #123f5a; }
+    html[data-appearance="light"] .refactor_shell_pill, html[data-appearance="light"] .refactor_mode_action, html[data-appearance="light"] .refactor_shell_return, html[data-appearance="light"] .refactor_saved_choice button, html[data-appearance="light"] .refactor_audio_choice { border-color: #278aa8; background: #0c7ea6; color: #ffffff; }
+    html[data-appearance="light"] .refactor_info_card { border-color: #278aa8; background: #f7fdff; color: #123f5a; }
+    html[data-appearance="light"] .refactor_info_card h2 { color: #075675; }
+    html[data-appearance="light"] .refactor_info_card h3 { color: #8a5b00; }
+    html[data-appearance="light"] .refactor_sponsor_footer { border-top-color: #aac8d3; background: #dfeff4; color: #765400; }
+    html[data-appearance="light"] .refactor_sponsor_slot { border-color: #8a6b16; }
+    html[data-appearance="light"] .refactor_release_stamp { color: #526873; }
+    .refactor_info_view { overflow-y: auto; }
+    section[data-app-view="help"] { padding-top: 4px; padding-bottom: 4px; }
+    section[data-app-view="help"] .refactor_info_card { margin: 3px auto; padding: 8px 10px; }
+    section[data-app-view="help"] .refactor_mode_action { min-height: 32px; margin: 4px auto; padding: 5px 8px; font-size: 12px; }
+    section[data-app-view="help"] .refactor_info_card h2 { margin-bottom: 5px; }
+    section[data-app-view="help"] .refactor_info_card h3 { margin-bottom: 3px; }
+    section[data-app-view="help"] .refactor_info_card p, section[data-app-view="help"] .refactor_info_card li { margin: 2px 0; line-height: 1.25; }
+    section[data-app-view="help"] .refactor_info_card ol { margin: 4px 0 6px; padding-left: 20px; list-style-position: outside; }
+    section[data-app-view="help"] .refactor_info_card .refactor_mode_action { margin-top: 5px; margin-bottom: 5px; }
+    .refactor_info_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 430px); margin: 10px auto; }
+    .refactor_info_card { margin: 8px auto; padding: 12px; box-sizing: border-box; border: 2px solid #6ec4d2; border-radius: 18px; background: #123f5a; color: #d8f7fb; }
+    .refactor_scoreboard_card { width: min(100%, 520px); min-height: 150px; padding: 16px; border: 3px solid #6ec4d2; border-radius: 28px; overflow-x: auto; box-shadow: 0 0 0 1px rgba(18,188,212,.35), inset 0 0 18px rgba(18,188,212,.08); }
+    .refactor_info_card h2 { margin: 0 0 9px; color: #f4fbff; font-size: 18px; text-align: center; }
+    .refactor_info_card h3 { margin: 0 0 6px; color: #f4c542; font-size: 15px; }
+    .refactor_info_card p, .refactor_info_card li { margin: 4px 0; line-height: 1.35; }
+    .refactor_saved_game { padding: 10px 0; border-bottom: 1px solid rgba(216,247,251,.35); }
+    .refactor_saved_game:last-child { border-bottom: 0; }
+    .refactor_saved_game div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .refactor_saved_game button { min-height: 38px; border: 2px solid #d8f7fb; border-radius: 20px; background: #168db6; color: white; font: bold 13px Arial, sans-serif; cursor: pointer; }
+    .refactor_info_back { display: block; width: min(100%, 240px); margin: 14px auto 4px; }
+    .refactor_hero_pen { text-align: center; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+    .refactor_hero_pen .refactor_info_card { width: min(100%, 420px); margin: 6px auto; padding: 8px 10px; }
+    .refactor_hero_pen .refactor_info_card p { margin: 3px 0; line-height: 1.2; }
+    .refactor_hero_pen .refactor_mode_action { min-height: 30px; margin: 3px auto; padding: 4px 7px; border-radius: 16px; font-size: 11px; }
+    .refactor_hero_pen .refactor_info_actions { gap: 5px; margin: 5px auto; }
+    .refactor_hero_pen label { display: block; margin: 3px 0; font-size: 12px; }
+    .refactor_hero_pen input { min-height: 30px; box-sizing: border-box; }
+    #refactor-hero-roster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px auto 5px; }
+    #refactor-hero-roster .refactor_mode_action { width: 100%; min-height: 34px; height: 34px; margin: 0; padding: 3px 5px; border-radius: 16px; font-size: 11px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #refactor-hero-roster .refactor_mode_action.is-active { border-color: #f4c542; box-shadow: 0 0 0 2px rgba(244,197,66,.65); }
+    .refactor_hero_paging { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 28px; }
+    .refactor_hero_paging button { min-height: 28px; padding: 3px 10px; border: 1px solid #6ec4d2; border-radius: 14px; background: #123f5a; color: #f4fbff; font: bold 11px Arial, sans-serif; cursor: pointer; }
+    .refactor_hero_paging button:disabled { opacity: .45; cursor: default; }
+    .refactor_hero_paging span { min-width: 58px; color: #b9d5df; font: bold 11px Arial, sans-serif; }
+    .refactor_gallery_grid { display: grid; gap: 6px; width: min(100%, 560px); margin: 6px auto; }
+    #refactor-hero-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #refactor-monster-gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .refactor_gallery_card { min-width: 0; padding: 4px; border: 2px solid #6ec4d2; border-radius: 12px; background: #0b2d43; color: #f4fbff; text-align: center; }
+    .refactor_gallery_card.is-selected { border-color: #f4c542; box-shadow: 0 0 0 3px rgba(244,197,66,.85), 0 0 14px rgba(244,197,66,.45); }
+    .refactor_gallery_avatar { display: block; width: 100%; height: clamp(84px, 13vw, 132px); object-fit: cover; object-position: center top; margin-bottom: 3px; border-radius: 8px; background: #061722; }
+    .refactor_gallery_avatar.monster-atlas { aspect-ratio: 217 / 724; background-image: url("images/journey-monsters-atlas-v3.png"); background-size: 1000% 100%; }
+    .refactor_gallery_card strong, .refactor_gallery_card small { display: block; }
+    .refactor_gallery_card small { min-height: 22px; color: #b9d5df; font-size: 10px; line-height: 1.1; }
+    .refactor_gallery_card button { width: 100%; min-height: 26px; border: 2px solid #6ec4d2; border-radius: 14px; background: #168db6; color: white; font: bold 10px Arial, sans-serif; cursor: pointer; }
+    .refactor_gallery_avatar[data-gallery-detail] { cursor: pointer; outline: none; }
+    .refactor_gallery_avatar[data-gallery-detail]:focus-visible { box-shadow: 0 0 0 3px #f4c542; }
+    .refactor_gallery_lightbox { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px; box-sizing: border-box; background: rgba(2,12,20,.96); }
+    .refactor_gallery_lightbox[hidden] { display: none; }
+    .refactor_gallery_lightbox_panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; width: min(100%, 720px); height: min(calc(100dvh - 36px), 900px); min-height: 0; padding: 12px; box-sizing: border-box; overflow: hidden; border: 2px solid #f4c542; border-radius: 20px; background: #071e2d; box-shadow: 0 0 0 4px rgba(244,197,66,.2), 0 12px 40px rgba(0,0,0,.75); }
+    .refactor_gallery_lightbox_panel h2 { margin: 0; color: #f4c542; font: bold 18px Arial, sans-serif; text-align: center; }
+    .refactor_gallery_lightbox_image { width: 100%; height: 100%; min-height: 0; max-height: calc(100dvh - 140px); object-fit: contain; border-radius: 12px; background: #020c14; }
+    .refactor_gallery_lightbox_back { width: min(100%, 260px); min-height: 42px; margin: 0 auto; border: 2px solid #d8f7fb; border-radius: 22px; background: #168db6; color: white; font: bold 14px Arial, sans-serif; cursor: pointer; }
+    #refactor-monster-gallery .refactor_gallery_card strong { font-size: 10px; line-height: 1.05; }
+    #refactor-monster-gallery .refactor_gallery_card small { min-height: 0; font-size: 8px; }
+    #refactor-monster-gallery .refactor_gallery_avatar { object-fit: contain; object-position: center; padding: 0 10px; box-sizing: border-box; transform: scale(1.12); transform-origin: center bottom; }
+    .hero-atlas-1 { background-position: 0 0 !important; }.hero-atlas-2 { background-position: 25% 0 !important; }.hero-atlas-3 { background-position: 50% 0 !important; }.hero-atlas-4 { background-position: 75% 0 !important; }.hero-atlas-5 { background-position: 100% 0 !important; }
+    .monster-atlas-1 { background-position: 0 0 !important; }.monster-atlas-2 { background-position: 11.11% 0 !important; }.monster-atlas-3 { background-position: 22.22% 0 !important; }.monster-atlas-4 { background-position: 33.33% 0 !important; }.monster-atlas-5 { background-position: 44.44% 0 !important; }.monster-atlas-6 { background-position: 55.55% 0 !important; }.monster-atlas-7 { background-position: 66.66% 0 !important; }.monster-atlas-8 { background-position: 77.77% 0 !important; }.monster-atlas-9 { background-position: 88.88% 0 !important; }.monster-atlas-10 { background-position: 100% 0 !important; }
+    html[data-appearance="light"] .refactor_hero_paging button { border-color: #278aa8; background: #e6f4f8; color: #123f5a; }
+    html[data-appearance="light"] .refactor_hero_paging span { color: #526873; }
+    .refactor_score_table { width: 100%; border: 2px solid #6ec4d2; border-collapse: separate; border-spacing: 0; border-radius: 18px; overflow: hidden; background: #123f5a; color: #f4fbff; font-size: 12px; text-align: center; }
+    .refactor_score_table tr, .refactor_score_table th, .refactor_score_table td { background: #123f5a !important; color: #f4fbff !important; }
+    .refactor_score_table th, .refactor_score_table td { padding: 7px 4px; border-bottom: 1px solid #31566a; }
+    .refactor_score_table tr:last-child td { border-bottom: 0; }
+    .refactor_score_table th { color: #f4c542 !important; }
+    .refactor_victory_reels { display: grid; gap: 8px; }
+    .refactor_victory_reel { padding: 11px; border: 2px solid #f4c542; border-radius: 16px; background: #0b2d43; color: #f4fbff; text-align: left; }
+    .refactor_victory_reel { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 14px; }
+    .refactor_victory_reel .fink_identity_avatar { width: 96px; height: 112px; border-radius: 12px; background-size: cover !important; background-position: center top !important; }
+    .refactor_victory_reel strong, .refactor_victory_reel small { display: block; }
+    .refactor_victory_reel small { margin-top: 3px; color: #b9d5df; }
+    .refactor_victory_rank { display: inline-grid; place-items: center; min-width: 28px; min-height: 22px; margin-right: 3px; border: 1px solid #f4c542; border-radius: 12px; color: #f4c542; font: bold 11px Arial, sans-serif; }
+    .refactor_journey_view .journey_header { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 500px); }
+    .refactor_journey_view .journey_heading, .refactor_journey_view .journey_hero_badge { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; width: auto; padding: 5px 10px; box-sizing: border-box; border: 2px solid #6ec4d2; border-radius: 21px; background: #123f5a; color: #d8f7fb; text-align: center; }
+    .refactor_journey_view .realm_title { margin: 0; color: #d8f7fb; font: bold 14px Arial, sans-serif; }
+    .refactor_journey_view .journey_hero_avatar { grid-row: auto; width: 24px; height: 24px; flex: 0 0 auto; font-size: 12px; }
+    .refactor_journey_view .journey_hero_badge strong { color: #d8f7fb; font: bold 13px Arial, sans-serif; }
+    .refactor_journey_view .mission_overlay { box-sizing: border-box; width: min(220px, 100%) !important; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .refactor_journey_view .mission_overlay.mission_overlay_left { left: 0; }
+    .refactor_journey_view .mission_overlay.mission_overlay_right { right: 0; }
+    .refactor_journey_view .mission_card { box-sizing: border-box; width: 100%; max-width: 100%; padding-left: 0; padding-right: 0; overflow-wrap: anywhere; }
+    .refactor_journey_view .mission_heading_row, .refactor_journey_view .mission_summary, .refactor_journey_view .mission_actions { width: min(200px, 100%); margin-left: auto; margin-right: auto; }
+    .refactor_journey_view .mission_heading_row h2 { min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 14px; line-height: 1.15; }
+    .refactor_journey_view .mission_summary { font-size: 11px; line-height: 1.25; white-space: pre-line; }
+    .refactor_journey_view .mission_summary p { display: block; margin: 0 0 3px; }
+    .refactor_journey_view .mission_summary p:not(:last-child)::after { content: none; }
+    .refactor_journey_view .mission_actions { flex-direction: column; align-items: stretch; gap: 5px; }
+    .refactor_journey_view .mission_actions .play_button, .refactor_journey_view .mission_actions .preview_button { width: 100%; max-width: none; box-sizing: border-box; font-size: 11px; white-space: normal; }
+    .refactor_journey_view .world_map { height: calc(100% - 94px); min-height: 0; margin: 6px 0 0; }
+    .refactor_realm_navigation { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; min-height: 42px; margin: 6px 0 0; padding: 2px 0 6px; position: relative; z-index: 4; }
+    .refactor_realm_navigation button { min-height: 34px; padding: 5px 7px; border: 2px solid #6ec4d2; border-radius: 18px; background: #123f5a; color: #f4fbff; font: bold 11px Arial, sans-serif; cursor: pointer; }
+    .refactor_realm_navigation button:disabled { opacity: .45; cursor: not-allowed; }
+    .refactor_realm_preview_status { color: #d8f7fb; font: bold 10px Arial, sans-serif; text-align: center; white-space: nowrap; }
+    .refactor_map_loading { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; gap: 6px; align-content: center; background: rgba(4,20,30,.7); color: #f4fbff; text-align: center; font: bold 13px Arial, sans-serif; pointer-events: none; }
+    .refactor_map_loading[hidden] { display: none; }
+    .refactor_map_loading_monster { display: grid; place-items: center; width: 56px; height: 56px; border: 3px solid #f4c542; border-radius: 50%; background: #123f5a; color: #f4c542; font: 30px/1 Georgia, serif; box-shadow: 0 0 18px rgba(244,197,66,.65); animation: refactor_map_monster_spin 900ms linear infinite; }
+    @keyframes refactor_map_monster_spin { to { transform: rotate(360deg); } }
+    .refactor_launch_overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: rgba(2,11,18,.88); }
+    .refactor_launch_overlay[hidden] { display: none; }
+    .refactor_launch_card { width: min(100%, 470px); padding: 20px; box-sizing: border-box; border: 3px solid #f4c542; border-radius: 26px; background: radial-gradient(circle at 50% 0, #1c6981, #071e2d 62%); color: #f4fbff; box-shadow: 0 18px 52px rgba(0,0,0,.7); text-align: center; }
+    .refactor_launch_fink { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 10px; border: 3px solid #6ec4d2; border-radius: 50%; background: #123f5a; color: #f4c542; font: 42px/1 Georgia, serif; box-shadow: 0 0 26px rgba(244,197,66,.7); animation: refactor_launch_fink_float 2.4s ease-in-out infinite alternate; }
+    .refactor_launch_sage { display: block; width: 108px; height: 108px; margin: 0 auto 10px; border: 3px solid #f4c542; border-radius: 50%; background: #123f5a; box-shadow: 0 0 26px rgba(244,197,66,.7); object-fit: cover; animation: refactor_launch_fink_float 2.4s ease-in-out infinite alternate; }
+    .refactor_launch_card h2 { margin: 5px 0 8px; color: #f4c542; font-size: 23px; }
+    .refactor_launch_card p { margin: 8px 0; line-height: 1.45; }
+    .refactor_launch_card .refactor_shell_start { width: min(100%, 240px); margin-top: 10px; }
+    @keyframes refactor_launch_fink_float { to { transform: translateY(-6px) rotate(5deg); } }
+    .refactor_mission_view { overflow: hidden; display: flex; flex-direction: column; }
+    .refactor_mission_view:not([hidden]) { display: flex; }
+    .refactor_mission_scene { position: relative; flex: 0 0 240px; height: 240px; overflow: hidden; border: 2px solid #6ec4d2; border-radius: 20px; background: #07141e; }
+    .refactor_mission_scene .checkpoint_monster { z-index: 5; }
+    .refactor_mission_copy { flex: 1 1 auto; min-height: 0; width: min(100%, 520px); margin: 3px auto 0; font-size: 10px; line-height: 1.1; overflow: hidden; }
+    .refactor_mission_copy h2, .refactor_mission_copy p { text-align: center; }
+    .refactor_mission_copy p { margin: 2px 0; }
+    .refactor_mission_copy #refactor-mission-full-story { max-height: 30px; overflow: hidden; }
+    .refactor_mission_copy #refactor-mission-future { max-height: 18px; overflow: hidden; margin: 1px 0; }
+    .refactor_mission_intel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; width: min(100%, 520px); margin: 4px auto; }
+    .refactor_mission_intel div { min-width: 0; padding: 4px; border: 1px solid #31566a; border-radius: 10px; background: #123f5a; overflow-wrap: anywhere; }
+    .refactor_mission_intel small, .refactor_mission_intel strong { display: block; }
+    .refactor_mission_intel small { color: #b9d5df; font-size: 10px; }
+    .refactor_mission_intel strong { margin-top: 3px; color: #f4fbff; font-size: 11px; line-height: 1.25; }
+    .refactor_mission_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 360px); margin: 5px auto 2px; }
+    .refactor_mission_actions.is-readonly { grid-template-columns: 1fr; width: min(100%, 240px); }
+    .refactor_mission_actions button { min-height: 34px; }
+    .refactor_invasion_saver { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 28%, #5c190d 0, #190b12 46%, #030306 100%); color: #f4fbff; }
+    .refactor_invasion_saver[hidden] { display: none; }
+    .refactor_invasion_stage { position: relative; width: min(92vw, 620px); height: min(78vh, 520px); overflow: hidden; border: 2px solid #ff9c36; border-radius: 24px; background: linear-gradient(rgba(18,8,11,.15), rgba(19,6,9,.42)), url("images/fink-invasion-party-v1.png") center / cover no-repeat; box-shadow: 0 0 0 4px rgba(255,97,35,.18), 0 0 42px rgba(255,55,20,.52); }
+    .refactor_invasion_stage::before { content: ""; position: absolute; inset: auto -5% -8% -5%; height: 43%; background: repeating-radial-gradient(ellipse at 12% 100%, #ffcf43 0 4px, #ff632c 5px 18px, transparent 19px 42px), repeating-radial-gradient(ellipse at 74% 100%, #ff932e 0 7px, #a51f16 8px 26px, transparent 27px 52px); filter: blur(1px); opacity: .92; animation: invasionFire 1.6s ease-in-out infinite alternate; }
+    .refactor_invasion_title { position: absolute; top: 18px; left: 0; right: 0; z-index: 3; margin: 0; color: #fff2ad; font: bold 22px Georgia, serif; text-align: center; text-shadow: 0 2px 8px #000; }
+    .refactor_invasion_copy { position: absolute; top: 52px; left: 15px; right: 15px; z-index: 3; margin: 0; color: #d2f8ff; font: 13px/1.35 Arial, sans-serif; text-align: center; }
+    .refactor_invasion_links { position: absolute; inset: 42% 8% 18%; background: repeating-linear-gradient(165deg, transparent 0 28px, rgba(255,196,60,.82) 29px 32px, transparent 33px 58px); opacity: .8; transform: rotate(-5deg); animation: invasionLinks 3s ease-in-out infinite alternate; }
+    .refactor_invasion_finks { position: absolute; inset: 22% 5% 18%; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; }
+    .refactor_invasion_fink { --fink-body: #9d211b; --fink-glow: #ff582f; position: relative; width: 48px; height: 58px; display: block; filter: drop-shadow(0 0 8px var(--fink-glow)); animation: invasionFink 1.8s ease-in-out infinite alternate; }
+    .refactor_invasion_fink:nth-child(2n) { --fink-body: #68214f; --fink-glow: #db4ca2; animation-delay: -.8s; }.refactor_invasion_fink:nth-child(3n) { --fink-body: #6c4a14; --fink-glow: #ffc53b; animation-delay: -1.3s; }.refactor_invasion_fink:nth-child(4n) { --fink-body: #3c266d; --fink-glow: #9a70ff; animation-delay: -.35s; }
+    .invasion_fink_body { position: absolute; inset: 8px 6px 5px; display: block; background: linear-gradient(135deg, #ef5a35 0 6%, var(--fink-body) 7% 70%, #21050a 71%); clip-path: polygon(50% 0, 64% 11%, 83% 4%, 78% 24%, 100% 36%, 82% 50%, 96% 71%, 68% 75%, 58% 100%, 43% 78%, 13% 91%, 20% 64%, 0 50%, 22% 35%, 8% 12%, 34% 18%); border-radius: 18% 25% 32% 22%; }
+    .invasion_fink_body::before { content: ""; position: absolute; left: 22%; top: 31%; width: 18%; height: 18%; border-radius: 50%; background: #fff6b5; box-shadow: 17px 1px 0 #fff6b5, 3px 2px 0 3px #120207, 20px 3px 0 3px #120207; }
+    .invasion_fink_body::after { content: "▼ ▼ ▼"; position: absolute; left: 15%; bottom: 16%; color: #fff5c2; font: bold 10px/1 Arial, sans-serif; letter-spacing: -3px; text-shadow: 0 -2px #260407; transform: scaleY(.85); }
+    .invasion_fink_limb { position: absolute; top: 26px; z-index: -1; width: 28px; height: 8px; border: 4px solid var(--fink-body); border-bottom: 0; border-radius: 80% 80% 0 0; transform-origin: 4px 50%; animation: invasionLimb .72s ease-in-out infinite alternate; }
+    .invasion_fink_limb.left { left: -8px; transform: rotate(-36deg); }.invasion_fink_limb.right { right: -8px; transform: scaleX(-1) rotate(-36deg); animation-delay: -.4s; }
+    .refactor_invasion_hero { position: absolute; left: 50%; bottom: 16%; z-index: 4; width: 76px; height: 100px; transform: translateX(-50%); filter: drop-shadow(0 0 12px #55dff4); animation: invasionHero 2.5s ease-in-out infinite alternate; }
+    .refactor_invasion_hero::before { content: ""; position: absolute; left: 21px; top: 10px; width: 35px; height: 76px; background: linear-gradient(#d7f9ff 0 18%, #225b79 19% 49%, #0a1e3b 50%); clip-path: polygon(50% 0, 87% 15%, 78% 36%, 100% 100%, 12% 100%, 25% 38%, 11% 16%); }
+    .refactor_invasion_hero::after { content: ""; position: absolute; right: -6px; top: 5px; width: 8px; height: 87px; border-radius: 5px; background: linear-gradient(#fff8bf 0 68%, #8a4a20 69%); transform: rotate(35deg); box-shadow: 0 0 7px #fff0a0; }
+    .invasion_hero_shield { position: absolute; left: 0; top: 39px; width: 33px; height: 43px; border: 3px solid #a8f5ff; border-radius: 50% 50% 45% 45%; background: #0e5375; clip-path: polygon(50% 0, 100% 18%, 87% 78%, 50% 100%, 13% 78%, 0 18%); }
+    /* The artwork is now the complete saver composition. Keep the former CSS
+       Finks, hero, link trails, and fire layer from appearing over it. */
+    .refactor_invasion_stage::before, .refactor_invasion_finks, .refactor_invasion_hero, .refactor_invasion_links { display: none !important; }
+    .refactor_invasion_status { position: absolute; bottom: 9%; left: 0; right: 0; z-index: 3; color: #f4c542; font: bold 15px Arial, sans-serif; text-align: center; }
+    .refactor_invasion_hint { position: absolute; bottom: 3%; left: 0; right: 0; z-index: 3; color: #b9d5df; font: 11px Arial, sans-serif; text-align: center; }
+    @keyframes invasionLinks { to { transform: rotate(5deg) translateY(12px); opacity: .45; } }
+    @keyframes invasionFire { to { transform: translateY(-13px) scaleX(1.06); filter: blur(2px) brightness(1.22); } }
+    @keyframes invasionFink { to { transform: translateY(-16px) rotate(7deg) scale(1.12); } }
+    @keyframes invasionLimb { to { transform: rotate(28deg) translateX(5px); } }
+    @keyframes invasionHero { to { transform: translateX(-50%) translateY(-13px) scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { .refactor_invasion_stage::before, .refactor_invasion_links, .refactor_invasion_fink, .invasion_fink_limb, .refactor_invasion_hero { animation: none; } }
+    section[data-app-view="battle"] > h2 { width: 100%; text-align: center; }
+    section[data-app-view="battle"]:not([hidden]), section[data-app-view="classic"]:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; }
+    /* A square board must leave room for the permanent controls above and
+       below it.  This shared viewport cap prevents it from pushing pills or
+       Start off-screen in any refactored game mode. */
+    section[data-app-view="battle"], section[data-app-view="classic"] { --refactor-board-edge: min(calc(100vw - 38px), calc(100dvh - 390px)); }
+    section[data-app-view="battle"] .game_board_shell, section[data-app-view="classic"] .game_board_shell { width: min(100%, var(--refactor-board-edge)); min-width: 0; margin: 2px auto 4px; padding: 6px; flex: 0 0 auto; }
+    section[data-app-view="battle"] .refactor_shell_players, section[data-app-view="classic"] .refactor_shell_players, section[data-app-view="battle"] .refactor_shell_turn, section[data-app-view="classic"] .refactor_shell_turn, section[data-app-view="battle"] .refactor_shell_pills, section[data-app-view="classic"] .refactor_shell_pills { width: min(100%, var(--refactor-board-edge)); box-sizing: border-box; }
+    section[data-app-view="battle"] .refactor_shell_players, section[data-app-view="classic"] .refactor_shell_players, section[data-app-view="battle"] .refactor_shell_turn, section[data-app-view="classic"] .refactor_shell_turn, section[data-app-view="battle"] .refactor_shell_pills, section[data-app-view="classic"] .refactor_shell_pills, section[data-app-view="battle"] .refactor_battle_actions, section[data-app-view="classic"] .refactor_battle_actions { flex: 0 0 auto; }
+    section[data-app-view="battle"] .game_board_grid, section[data-app-view="classic"] .game_board_grid { gap: 2px; }
+    section[data-app-view="battle"] .refactor_app_note, section[data-app-view="classic"] .refactor_app_note { min-height: 16px; margin: 2px 0 0; font-size: 11px; text-align: center; }
+@media (max-width: 520px) { .refactor_app_shell { padding: 6px; } .refactor_app_header { justify-content: center; } .refactor_app_header h1 { font-size: 14px; } .refactor_app_view { height: auto; margin-top: 5px; padding: 6px; } .refactor_journey_view .journey_header { gap: 6px; } .refactor_journey_view .journey_heading, .refactor_journey_view .journey_hero_badge { min-height: 34px; padding: 4px 7px; } #refactor-hero-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); } .refactor_hero_pen .refactor_shell_return { min-height: 30px; font-size: 11px; } section[data-app-view="battle"], section[data-app-view="classic"] { --refactor-board-edge: min(calc(100vw - 30px), calc(100dvh - 350px)); } .refactor_app_shell { height: calc(100dvh - 46px - 60px); } .refactor_release_stamp { margin-top: 2px; font-size: 10px; } }
+    .refactor_home_view { display: flex; flex-direction: column; gap: 10px; padding: 10px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .refactor_home_view h2 { margin: 0 0 4px; }
+    .refactor_storylive { display: flex; flex-direction: column; gap: 8px; }
+    .refactor_storylive_progress { display: flex; gap: 8px; justify-content: center; padding: 4px 0 2px; }
+    .refactor_storylive_progress_dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.25); }
+    .refactor_storylive_progress_dot.is-active { background: #f4c542; box-shadow: 0 0 8px rgba(244,197,66,.8); }
+    .refactor_storylive_stage { min-height: 260px; border: 2px dashed #6ec4d2; border-radius: 14px; padding: 14px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 0%, rgba(110,196,210,.18), rgba(7,30,45,.55) 60%); overflow: hidden; }
+    .refactor_storylive_narration { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 6px; }
+    .refactor_storylive_narration .eyebrow { margin: 0; letter-spacing: .12em; text-transform: uppercase; color: #9fd6e3; font: bold 11px Arial, sans-serif; }
+    .refactor_storylive_narration h2 { margin: 0; font: italic bold 30px/1.1 Georgia, serif; color: #f4fbff; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+    .refactor_storylive_body { margin: 4px 0 0; font: bold 16px/1.45 Arial, sans-serif; color: #f4fbff; max-width: 540px; }
+    .refactor_storylive_media { position: relative; min-height: 200px; display: flex; align-items: center; justify-content: center; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, rgba(244,197,66,.10), rgba(0,0,0,.45)); box-shadow: inset 0 0 40px rgba(0,0,0,.5); }
+    .refactor_storylive_video { width: 100%; height: auto; max-height: 62vh; object-fit: contain; border-radius: 12px; }
+    .refactor_storylive_art { width: 100%; height: auto; max-height: 62vh; object-fit: contain; border-radius: 12px; filter: brightness(1.05) contrast(1.05); }
+    .refactor_storylive_battle .refactor_storylive_body { color: #ffe9a8; }
+    .refactor_storylive_actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .refactor_storylive_actions .refactor_mode_action { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+    .refactor_app_nav { display: grid; grid-template-columns: repeat(6, 1fr); height: 56px; padding: 0 4px; margin: 0; border-top: 1px solid #2b4f63; border-bottom: 1px solid #0a1d28; background: #061b29; gap: 0; align-items: center; flex: 0 0 auto; }
+    .refactor_app_nav_link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 44px; min-width: 44px; padding: 6px 2px; border: 0; border-radius: 0; background: transparent; color: #8fb6c4; font-size: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .refactor_app_nav_link span { display: block; font-size: 22px; line-height: 1; }
+    .refactor_app_nav_link::after { content: ""; display: block; width: 22px; height: 2px; margin-top: 3px; background: transparent; border-radius: 2px; }
+    .refactor_app_nav_link.is-selected { color: #f4c542; }
+    .refactor_app_nav_link.is-selected::after { background: #f4c542; }
+    .refactor_app_nav { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+    @media (max-width: 520px) { .refactor_app_nav { height: 52px; padding: 0 2px; padding-bottom: max(4px, env(safe-area-inset-bottom)); } .refactor_app_nav_link span { font-size: 20px; } .refactor_app_nav_link::after { width: 18px; } }
+    @media (max-width: 390px) { .refactor_app_nav { height: 50px; } .refactor_app_nav_link span { font-size: 18px; } }
+  }
+  </style>
+  <link rel="stylesheet" href="css/front-menu.css?v=20261018-1">
+</head>
+<body>
+  <main id="refactor-app-shell" class="refactor_app_shell">
+    <header class="refactor_app_header">
+      <h1>fink<span aria-hidden="true">∞</span>link</h1>
+    </header>
+    <!-- StoryLive binds by this id; without it the controller exits and leaves its stages blank. -->
+    <section id="refactor-home-view" data-app-view="home" class="refactor_app_view refactor_home_view" aria-labelledby="refactor-home-heading">
+      <section class="refactor_home_welcome refactor_panel" aria-labelledby="refactor-home-heading">
+        <p class="refactor_home_kicker refactor_panel_kicker">FINK · THE BROKEN LINKS</p>
+        <h2 id="refactor-home-heading">The Realm needs a hero</h2>
+        <p class="refactor_panel_desc">Choose a hero, reconnect the paths, and face the Finkputer one battle at a time.</p>
+        <div class="refactor_home_actions refactor_panel_actions">
+          <button type="button" class="refactor_home_primary refactor_panel_action" data-app-route="journey">Begin your Journey <span aria-hidden="true">→</span></button>
+          <button type="button" class="refactor_home_secondary refactor_panel_action secondary" data-app-route="games">Explore game modes</button>
+        </div>
+      </section>
+      <section id="refactor-home-cinematic" class="refactor_home_cinematic" aria-label="Fink cinematic montage">
+        <video id="refactor-home-montage" class="refactor_home_cinematic_video"
+               src="video/montage/fink-hero-cinematic-montage.mp4"
+               poster="video/montage/fink-hero-cinematic-montage-poster.jpg"
+               autoplay muted loop playsinline preload="metadata"
+               aria-label="Cinematic montage of Fink heroes fighting Finkputer monsters"></video>
+        <div class="refactor_home_cinematic_actions">
+          <button type="button" id="refactor-home-montage-toggle" class="refactor_mode_action" aria-pressed="false">Pause montage</button>
+        </div>
+        <p id="refactor-home-montage-status" class="refactor_app_note" aria-live="polite">Loading the cinematic montage…</p>
+      </section>
+    </section>
+    <section data-app-view="journey-map" class="refactor_app_view refactor_journey_view" aria-labelledby="refactor-realm-title">
+      <header class="journey_header">
+        <div class="journey_heading"><h2 id="refactor-realm-title" class="realm_title">Realm 1</h2></div>
+        <div class="journey_hero_badge"><span class="journey_hero_avatar" aria-hidden="true">★</span><strong id="refactor-hero-name">Journey Hero</strong><small id="refactor-hero-keys">🔑 0 keys</small></div>
+      </header>
+      <section id="refactor-world-map" class="world_map" aria-label="Refactored Journey map">
+        <div class="journey_scroll_track">
+          <div class="world_canvas" aria-hidden="true"><img id="refactor-world-map-art" src="images/journey-map-world-v1.png" alt=""></div>
+          <div id="refactor-map-loading" class="refactor_map_loading" role="status" aria-live="polite" hidden><span class="refactor_map_loading_monster" aria-hidden="true">☻</span><span>Restoring Journey…</span></div>
+          <div id="refactor-completed-encounters" class="map_completed_encounters"></div>
+          <div id="refactor-current-encounter" class="map_current_encounter"></div>
+          <div id="refactor-future-encounters" class="map_future_encounters"></div>
+          <div class="mission_overlay mission_overlay_right">
+            <section class="mission_card"><div class="mission_heading_row"><h2 id="refactor-mission-title"></h2></div><div class="mission_summary"><p id="refactor-mission-story"></p><p id="refactor-battle-progress" class="battle_progress"></p><p id="refactor-mission-obstacles" class="mission_obstacles"></p></div></section>
+            <div class="mission_actions"><button id="refactor-open-battle" class="preview_button" type="button">Explore mission</button><button id="refactor-map-enter-battle" class="play_button" type="button">Enter battle</button></div>
+          </div>
+        </div>
+      </section>
+      <nav id="refactor-realm-navigation" class="refactor_realm_navigation" aria-label="Realm preview navigation"><button id="refactor-realm-prev" type="button">← Previous realm</button><span id="refactor-realm-preview-status" class="refactor_realm_preview_status">Current realm</span><button id="refactor-realm-next" type="button">Next realm →</button></nav>
+    </section>
+    <section data-app-view="mission" class="refactor_app_view refactor_mission_view" aria-labelledby="refactor-mission-heading" hidden>
+      <section id="refactor-mission-scene" class="checkpoint_scene checkpoint_raster_scene refactor_mission_scene" aria-hidden="true">
+        <div class="checkpoint_scene_art"></div>
+        <span id="refactor-checkpoint-monster" class="checkpoint_monster monster_index_0"></span>
+      </section>
+      <div class="refactor_mission_copy">
+        <p id="refactor-mission-kicker" class="eyebrow"></p>
+        <h2 id="refactor-mission-heading">Quiet Village</h2>
+        <p id="refactor-mission-status" class="checkpoint_status"></p>
+        <p id="refactor-mission-full-story"></p>
+        <div class="refactor_mission_intel"><div><small>World activity</small><strong id="refactor-mission-activity"></strong></div><div><small>Link effect</small><strong id="refactor-mission-effect"></strong></div></div>
+        <p id="refactor-mission-future" class="refactor_app_note"></p>
+        <div id="refactor-mission-actions" class="refactor_mission_actions"><button class="refactor_shell_return" data-app-route="journey" type="button">← Back to map</button><button id="refactor-enter-mission-battle" class="refactor_shell_start" type="button">Battle</button></div>
+      </div>
+    </section>
+    <section data-app-view="games" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-games-heading" hidden>
+      <h2 id="refactor-games-heading">Choose a way to play</h2>
+      <p class="refactor_app_note">Follow the Realm story or jump into a quick match. Your progress is saved on this device.</p>
+      <!-- Friend matches stay hidden by CR-072: local human-versus-human play is
+           not part of the initial experience. The controls and their runtime
+           guards are kept intact and are not exposed. -->
+      <button id="refactor-open-classic" class="refactor_mode_action" type="button" hidden>Versus Friend Single</button>
+      <button id="refactor-open-classic-continuous" class="refactor_mode_action" type="button" hidden>Versus Friend Multi</button>
+      <div class="refactor_mode_cards">
+        <button id="refactor-open-classic-computer" class="refactor_mode_card" type="button">
+          <span class="refactor_mode_card_icon" aria-hidden="true">🧬</span>
+          <span class="refactor_mode_card_body">
+            <span class="refactor_mode_card_kicker">QUICK PLAY</span>
+            <span class="refactor_mode_card_title">Virus Computer</span>
+            <span class="refactor_mode_card_desc">Face the Finkputer in a single match. Link your pieces together to take the grid.</span>
+          </span>
+        </button>
+        <button id="refactor-open-simulation" class="refactor_mode_card" type="button">
+          <span class="refactor_mode_card_icon" aria-hidden="true">🛰️</span>
+          <span class="refactor_mode_card_body">
+            <span class="refactor_mode_card_kicker">SPECTATE</span>
+            <span class="refactor_mode_card_title">Simulator</span>
+            <span class="refactor_mode_card_desc">Watch two Finkputers play it out and study how they link their pieces.</span>
+          </span>
+        </button>
+        <button class="refactor_mode_card" data-app-route="saved-games" type="button">
+          <span class="refactor_mode_card_icon" aria-hidden="true">💾</span>
+          <span class="refactor_mode_card_body">
+            <span class="refactor_mode_card_kicker">CONTINUE</span>
+            <span class="refactor_mode_card_title">Saved Games</span>
+            <span class="refactor_mode_card_desc">Resume a paused match from an earlier session, or clear it and start fresh.</span>
+          </span>
+        </button>
+        <button class="refactor_mode_card" data-app-route="journey" type="button">
+          <span class="refactor_mode_card_icon" aria-hidden="true">🗺️</span>
+          <span class="refactor_mode_card_body">
+            <span class="refactor_mode_card_kicker">STORY MODE · SOLO ADVENTURE</span>
+            <span class="refactor_mode_card_title">Epic Journey</span>
+            <span class="refactor_mode_card_desc">Your realm map, missions, and realm battles. Choose a Journey hero and walk the map.</span>
+          </span>
+        </button>
+      </div>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="home" type="button">← Back to Home</button>
+    </section>
+    <section data-app-view="settings" class="refactor_app_view refactor_settings_view" aria-labelledby="refactor-audio-heading" hidden>
+      <h2 id="refactor-settings-heading" class="refactor_settings_title">Settings</h2>
+      <section class="refactor_settings_section" aria-labelledby="refactor-settings-game-heading">
+        <h3 id="refactor-settings-game-heading">Game</h3>
+        <p class="refactor_app_note">More game modes, saved games, and the scoreboard live on the Games tab.</p>
+      </section>
+      <section class="refactor_settings_section" aria-labelledby="refactor-board-heading">
+        <h3 id="refactor-board-heading">Board style</h3>
+        <p class="refactor_app_note">Choose the Journey battle board style.</p>
+        <div class="refactor_audio_choices" role="group" aria-label="Journey board style">
+          <button id="refactor-board-style-2d" class="refactor_audio_choice" type="button" aria-pressed="true">2D</button>
+          <button id="refactor-board-style-3d" class="refactor_audio_choice" type="button" aria-pressed="false">3D</button>
+        </div>
+      </section>
+      <section class="refactor_settings_section" aria-labelledby="refactor-audio-heading">
+        <h3 id="refactor-audio-heading">Audio settings</h3>
+        <p class="refactor_app_note">Sound continues while you move between Journey and battle.</p>
+        <div class="refactor_audio_choices" role="group" aria-label="Sound enabled setting">
+          <button id="refactor-audio-mute" class="refactor_audio_choice" type="button" aria-pressed="false">🔕 Mute sound</button>
+          <button id="refactor-audio-enable" class="refactor_audio_choice" type="button" aria-pressed="false">🔊 Enable sound</button>
+        </div>
+        <div class="refactor_audio_choices" role="group" aria-label="Sound volume setting">
+          <button id="refactor-audio-low" class="refactor_audio_choice" type="button" aria-pressed="false">▼ Low sound</button>
+          <button id="refactor-audio-high" class="refactor_audio_choice" type="button" aria-pressed="false">▲ High sound</button>
+        </div>
+      </section>
+      <section class="refactor_settings_section" aria-labelledby="refactor-appearance-heading">
+        <h3 id="refactor-appearance-heading">Appearance</h3>
+        <p class="refactor_app_note">Switch between the day and night command interface.</p>
+        <div class="refactor_audio_choices" role="group" aria-label="Day and night mode">
+          <button id="refactor-toggle-appearance" class="refactor_audio_choice" type="button">☀ Day mode</button>
+        </div>
+      </section>
+      <section class="refactor_settings_section" aria-labelledby="refactor-content-heading">
+        <h3 id="refactor-content-heading">Optional hero videos</h3>
+        <p class="refactor_app_note">Journey battle outcome videos are optional. Your starter hero is assigned automatically and its videos download in the background when possible. If a video is not installed, gameplay continues and the video is skipped.</p>
+        <p id="refactor-content-status" class="refactor_app_note">Checking hero video collections...</p>
+        <div class="refactor_audio_choices" role="group" aria-label="Avatar video preferences">
+          <button id="refactor-content-autoupdate" class="refactor_audio_choice" type="button" aria-pressed="true">Auto updates: On</button>
+          <button id="refactor-content-wifionly" class="refactor_audio_choice" type="button" aria-pressed="false">Wi-Fi only: Off</button>
+          <button id="refactor-content-notifications" class="refactor_audio_choice" type="button" aria-pressed="false">Notifications: Off</button>
+          <button id="refactor-content-reminders" class="refactor_audio_choice" type="button" aria-pressed="false">Reminders: Off</button>
+        </div>
+        <div class="refactor_audio_choices" role="group" aria-label="Avatar video actions">
+          <button id="refactor-content-refresh" class="refactor_audio_choice" type="button">Refresh list</button>
+          <button id="refactor-content-check-updates" class="refactor_audio_choice" type="button">Check for updates</button>
+        </div>
+        <div id="refactor-content-list" class="refactor_content_list" aria-label="Optional hero video collections"></div>
+      </section>
+      <section class="refactor_settings_section" aria-labelledby="refactor-shop-heading">
+        <h3 id="refactor-shop-heading">Shop</h3>
+        <p class="refactor_app_note">Show or hide the Shop in the menu. Hiding it does not remove your keys, purchases, or wallet.</p>
+        <div class="refactor_audio_choices" role="group" aria-label="Shop visibility">
+          <label class="refactor_audio_choice" for="refactor-shop-visible" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input id="refactor-shop-visible" type="checkbox" checked aria-label="Show Shop">
+            <span>Shop</span>
+          </label>
+        </div>
+        <p id="refactor-shop-locked-message" class="refactor_app_note" hidden>Shop is temporarily unavailable while we complete and verify purchasing.</p>
+      </section>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="home" type="button">← Back to Home</button>
+    </section>
+    <section data-app-view="scoreboard" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-scoreboard-heading" hidden>
+      <h2 id="refactor-scoreboard-heading">Scoreboard</h2>
+      <p class="refactor_app_note">Manage a player’s complete identity: scores, hero, Journey progress, Wall of Fame entry, and Rescue Keys.</p>
+      <div class="refactor_info_card refactor_scoreboard_card"><div id="refactor-scoreboard-content" aria-live="polite"></div></div>
+      <div class="refactor_info_actions"><button id="refactor-scoreboard-remove" class="refactor_mode_action" type="button">Remove selected</button><button id="refactor-scoreboard-clear" class="refactor_mode_action" type="button">Clear scoreboard</button></div>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="hero" type="button">← Back to Heroes</button>
+    </section>
+    <section data-app-view="saved-games" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-saved-games-heading" hidden>
+      <h2 id="refactor-saved-games-heading">Saved games</h2>
+      <p class="refactor_app_note">Paused friend and computer games stay here until you resume or delete them.</p>
+      <div id="refactor-saved-games-content" class="refactor_info_card" aria-live="polite"></div>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="games" type="button">← Back to Games</button>
+    </section>
+    <section data-app-view="store" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-store-heading" hidden>
+      <h2 id="refactor-store-heading" class="refactor_store_title">My Store</h2>
+      <p class="refactor_app_note refactor_store_intro">Rescue Keys for your active Journey hero. This build is test and simulation only — no real advert is shown and no money is charged.</p>
+      <section id="refactor-rescue-keys" class="refactor_rescue_keys refactor_store_section" aria-labelledby="refactor-rescue-keys-heading">
+        <h3 id="refactor-rescue-keys-heading">Rescue Keys</h3>
+        <p class="refactor_app_note refactor_store_badge"><strong>TEST / SIMULATION MODE ONLY</strong> — no real advert is shown and no money is charged.</p>
+        <section class="refactor_store_earned_keys" aria-labelledby="refactor-earned-keys-heading">
+          <h4 id="refactor-earned-keys-heading">Earned through Classic wins</h4>
+          <p class="refactor_app_note">Qualifying Classic wins (at least 5 links) earn Rescue Keys. Purchased keys are separate.</p>
+          <ul class="refactor_store_thresholds">
+            <li>Easy: 1 key per 10 qualifying wins</li>
+            <li>Normal: 1 key per 7 qualifying wins</li>
+            <li>Hard: 1 key per 5 qualifying wins</li>
+            <li>Very Hard: 1 key per 3 qualifying wins</li>
+            <li>Impossible: 1 key per qualifying win</li>
+          </ul>
+        </section>
+        <div class="refactor_store_field">
+          <label for="refactor-rescue-hero">Active hero</label>
+          <select id="refactor-rescue-hero" aria-label="Select hero for Rescue Keys"></select>
+        </div>
+        <div class="refactor_store_readout">
+          <div class="refactor_store_stat"><span class="refactor_store_stat_label">Current balance</span><strong class="refactor_store_stat_value" id="refactor-rescue-balance">—</strong></div>
+          <div class="refactor_store_stat"><span class="refactor_store_stat_label">Advert claims left today</span><strong class="refactor_store_stat_value" id="refactor-rescue-remaining">—</strong></div>
+        </div>
+        <div class="refactor_store_field">
+          <label for="refactor-rescue-outcome">Simulated provider outcome</label>
+          <select id="refactor-rescue-outcome">
+            <option value="success">Success</option>
+            <option value="failure">Failure</option>
+          </select>
+        </div>
+        <div class="refactor_audio_choices refactor_store_actions" role="group" aria-label="Rescue Key actions">
+          <button type="button" id="refactor-rescue-watch-ads" class="refactor_audio_choice">Watch Ads</button>
+          <button type="button" id="refactor-rescue-buy-keys" class="refactor_audio_choice">Buy Keys</button>
+        </div>
+        <label class="refactor_rescue_confirm">
+          <input type="checkbox" id="refactor-rescue-confirm-purchase">
+          <span>Confirm simulated ₦500 Quick Refill for 5 keys for the selected hero. This is not a real purchase.</span>
+        </label>
+        <div class="refactor_store_result">
+          <p class="refactor_app_note refactor_store_result_label">Last transaction result</p>
+          <p id="refactor-rescue-last-result" class="refactor_app_note refactor_rescue_status" aria-live="polite">No test transaction result yet.</p>
+        </div>
+      </section>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="home" type="button">← Back to Home</button>
+    </section>
+    <section data-app-view="help" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-help-heading" hidden>
+      <h2 id="refactor-help-heading" class="refactor_help_title">Help &amp; about</h2>
+      <p class="refactor_app_note refactor_help_intro">Everything you need to play the Realm, and the legal details behind this closed test.</p>
+      <section class="refactor_info_card refactor_help_section" aria-labelledby="refactor-help-story-heading">
+        <h3 id="refactor-help-story-heading">The story of the Broken Links</h3>
+        <p>The Finkputer has scattered the realm's connections. Rebuild each path, protect your Journey hero, and carry the links forward.</p>
+      </section>
+      <section class="refactor_info_card refactor_help_section" aria-labelledby="refactor-help-modes-heading">
+        <h3 id="refactor-help-modes-heading">Game modes and controls</h3>
+        <p><strong>Single:</strong> one clear match. <strong>Continuous:</strong> blockers grow each round. <strong>Simulation:</strong> watch both computers play.</p>
+        <p>Use the <strong>Games</strong> tab to choose a match, <strong>Settings</strong> to adjust sound and board style, and <strong>Heroes</strong> to manage your hero. Use <strong>Journey map</strong> to return to your current mission.</p>
+      </section>
+      <section class="refactor_info_card refactor_help_section" aria-labelledby="refactor-help-play-heading">
+        <h3 id="refactor-help-play-heading">How to play</h3>
+        <ol>
+          <li>Choose a friend, computer, or simulation match.</li>
+          <li>The opening side alternates in Journey; every later piece must touch the previous one, including diagonally.</li>
+          <li>Link 4, 5, or 6 pieces horizontally, vertically, or diagonally to win or block.</li>
+          <li>Use a Rescue Key on an obstacle as your move.</li>
+        </ol>
+      </section>
+      <section class="refactor_info_card refactor_help_section refactor_help_links" aria-labelledby="refactor-help-legal-heading">
+        <h3 id="refactor-help-legal-heading">Legal and support</h3>
+        <p class="refactor_app_note">Privacy, data handling, and the closed-test policy sit here, beside the game information you need.</p>
+        <div class="refactor_info_actions">
+          <button class="refactor_mode_action" data-app-route="privacy" type="button">Privacy &amp; legal</button>
+          <a id="refactor-report-bug" class="refactor_mode_action" href="#report-bug">Report a bug</a>
+        </div>
+        <p id="refactor-report-status" class="refactor_app_note" aria-live="polite" hidden></p>
+      </section>
+      <section class="refactor_info_card refactor_help_section" aria-labelledby="refactor-help-data-heading">
+        <h3 id="refactor-help-data-heading">Game data</h3>
+        <p class="refactor_app_note">Replay the opening story, or clear every local save on this device. A factory reset removes your heroes, scores, Rescue Keys and Journey progress.</p>
+        <div class="refactor_info_actions">
+          <button id="refactor-replay-fink-story" class="refactor_mode_action" type="button">Replay Fink story</button>
+          <button id="refactor-factory-reset" class="refactor_mode_action" type="button">Factory reset</button>
+        </div>
+      </section>
+      <section class="refactor_info_card refactor_help_section" aria-labelledby="refactor-help-about-heading">
+        <h3 id="refactor-help-about-heading">About Finklinks</h3>
+        <dl class="refactor_about_list">
+          <div class="refactor_about_row">
+            <dt>App</dt>
+            <dd id="refactor-about-app">Finklinks</dd>
+          </div>
+          <div class="refactor_about_row">
+            <dt>Version</dt>
+            <dd id="refactor-about-version">--</dd>
+          </div>
+          <div class="refactor_about_row">
+            <dt>Platform</dt>
+            <dd id="refactor-about-platform">--</dd>
+          </div>
+          <div class="refactor_about_row">
+            <dt>Build</dt>
+            <dd id="refactor-about-build">--</dd>
+          </div>
+          <div class="refactor_about_row">
+            <dt>Build type</dt>
+            <dd id="refactor-about-build-type">--</dd>
+          </div>
+          <div class="refactor_about_row">
+            <dt>Release date</dt>
+            <dd id="refactor-about-release-date">--</dd>
+          </div>
+        </dl>
+        <div class="refactor_about_actions">
+          <button id="refactor-about-copy-diagnostics" class="refactor_mode_action" type="button">Copy diagnostic information</button>
+        </div>
+      </section>
+      <section class="refactor_info_card refactor_help_section" aria-labelledby="refactor-help-report-heading">
+        <h3 id="refactor-help-report-heading">Report an Issue</h3>
+        <p class="refactor_app_note">Use this page to report a bug, technical problem, suggestion, or general feedback. Reports are sent securely to the Finklinks support team. You do not need a GitHub account.</p>
+        <form id="refactor-report-form" autocomplete="on" novalidate>
+          <div class="refactor_form_field">
+            <label for="refactor-report-category">Report category</label>
+            <select id="refactor-report-category" name="category">
+              <option value="bug">Bug</option>
+              <option value="technical">Technical Problem</option>
+              <option value="suggestion">Suggestion</option>
+              <option value="feedback">General Feedback</option>
+            </select>
+          </div>
+          <div class="refactor_form_field">
+            <label for="refactor-report-subject">Subject</label>
+            <input id="refactor-report-subject" name="subject" type="text" maxlength="160" required placeholder="A short summary of the issue" />
+          </div>
+          <div class="refactor_form_field">
+            <label for="refactor-report-description">Description</label>
+            <textarea id="refactor-report-description" name="description" rows="5" maxlength="2000" required placeholder="What happened? What did you expect to happen?"></textarea>
+          </div>
+          <div class="refactor_form_field">
+            <label for="refactor-report-email">Email address</label>
+            <input id="refactor-report-email" name="email" type="email" maxlength="254" placeholder="you@example.com" />
+            <small class="refactor_app_note">Optional, but included as Reply-To so support can reply to you directly.</small>
+          </div>
+          <div id="refactor-report-diagnostics" class="refactor_app_note" hidden></div>
+          <div id="refactor-report-status" class="refactor_app_note" role="status" aria-live="polite" hidden></div>
+          <div class="refactor_form_actions">
+            <button id="refactor-report-submit" class="refactor_mode_action" type="submit">Submit report</button>
+            <button id="refactor-report-clear" class="refactor_mode_action" type="button">Clear</button>
+          </div>
+        </form>
+      </section>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="home" type="button">← Back to Home</button>
+    </section>
+    <section data-app-view="privacy" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-privacy-heading" hidden>
+      <div class="refactor_info_card"><h2 id="refactor-privacy-heading">Privacy & data</h2><p>Fink: The Broken Links closed-test build is ad-free. It has no advertising, analytics, crash-reporting, account, or cloud-save service.</p><p>Your player names, scores, Rescue Keys, and Journey progress are stored only on this device so the game can work offline. Fink does not send that gameplay data to us or share it with third parties.</p><p>To remove local game data, clear the app’s storage or uninstall the app. This test build has no account and no server copy to delete.</p><p>Before public production release, this policy will be published at a public web address and the Play Store support contact will be added here.</p></div>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="help" type="button">← Back to Help</button>
+    </section>
+    <section data-app-view="victory-wall" class="refactor_app_view refactor_info_view" aria-labelledby="refactor-victory-wall-heading" hidden>
+      <h2 id="refactor-victory-wall-heading">Victory Wall of Fame</h2>
+      <p class="refactor_app_note">Every Journey hero is ranked by Journey victories, highest first.</p>
+      <div id="refactor-victory-wall-reels" class="refactor_victory_reels" aria-live="polite"></div>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="hero" type="button">← Back to Heroes</button>
+    </section>
+    <section data-app-view="hero" class="refactor_app_view refactor_info_view refactor_hero_pen" aria-labelledby="refactor-hero-pen-heading" hidden>
+      <section class="refactor_info_card refactor_hero_primary" aria-labelledby="refactor-hero-pen-heading">
+        <div class="refactor_hero_pill">
+          <h2 id="refactor-hero-pen-heading">This is your hero</h2>
+          <p class="refactor_app_note">Each hero keeps an independent position and Rescue Key balance on the shared Realm map.</p>
+        </div>
+        <p class="refactor_app_note" id="refactor-hero-rename-hint">You can change this hero's name in the "Correct the selected hero name" section below.</p>
+        <div class="refactor_info_actions"><button class="refactor_panel_action refactor_hero_primary_action" data-app-route="journey" type="button">Continue your Journey <span aria-hidden="true">→</span></button></div>
+      </section>
+      <div class="refactor_info_card"><div id="refactor-hero-roster" aria-live="polite"></div><p id="refactor-hero-message" class="refactor_app_note" aria-live="polite"></p><div class="refactor_hero_paging" id="refactor-hero-paging" hidden><button type="button" id="refactor-hero-prev">← Previous</button><span id="refactor-hero-page">Page 1 of 1</span><button type="button" id="refactor-hero-next">Next →</button></div></div>
+      <form id="refactor-rename-hero-form" class="refactor_info_card"><p id="refactor-rename-hero-current" class="refactor_app_note"></p><label for="refactor-rename-hero-name">New name</label><input id="refactor-rename-hero-name" maxlength="24" autocomplete="nickname" required><button class="refactor_mode_action" type="submit">Save corrected name</button><p id="refactor-rename-hero-message" class="refactor_app_note" aria-live="polite"></p></form>
+      <section class="refactor_info_card"><h3>Hero and monster avatars</h3><p class="refactor_app_note">Choose your hero or browse the monsters attacking the realm</p><div class="refactor_info_actions"><button class="refactor_mode_action" data-app-route="hero-gallery" type="button">Choose Hero</button><button class="refactor_mode_action" data-app-route="monster-gallery" type="button">View monsters</button></div></section>
+      <button class="refactor_shell_return refactor_info_back" data-app-route="home" type="button">← Back to Home</button>
+    </section>
+    <section data-app-view="hero-gallery" class="refactor_app_view refactor_info_view" hidden><h2>Hero gallery</h2><p class="refactor_app_note">Choose an avatar, or tap a hero to view the full artwork.</p><div id="refactor-hero-gallery" class="refactor_gallery_grid"></div><button class="refactor_shell_return refactor_info_back" data-app-route="hero" type="button">← Back to Setup Hero</button></section>
+    <section data-app-view="monster-gallery" class="refactor_app_view refactor_info_view" hidden><h2>Monster gallery</h2><p class="refactor_app_note">Tap a monster to view its full artwork.</p><div id="refactor-monster-gallery" class="refactor_gallery_grid"></div><button class="refactor_shell_return refactor_info_back" data-app-route="hero" type="button">← Back to Setup Hero</button></section>
+    <div id="refactor-gallery-lightbox" class="refactor_gallery_lightbox" role="dialog" aria-modal="true" aria-labelledby="refactor-gallery-lightbox-title" hidden><div class="refactor_gallery_lightbox_panel"><h2 id="refactor-gallery-lightbox-title"></h2><img id="refactor-gallery-lightbox-image" class="refactor_gallery_lightbox_image" alt=""><button id="refactor-gallery-lightbox-back" class="refactor_gallery_lightbox_back" type="button">← Back to gallery</button></div></div>
+    <section data-app-view="classic" class="refactor_app_view" aria-labelledby="refactor-classic-heading" hidden>
+      <header class="refactor_classic_heading"><h2 id="refactor-classic-heading">Play with a friend</h2></header>
+      <section class="refactor_shell_players" aria-label="Player versus Player players">
+        <div id="refactor-classic-red-player" class="refactor_shell_player refactor_shell_red">Player 1 🔑 0</div><strong>VS</strong><div id="refactor-classic-yellow-player" class="refactor_shell_player refactor_shell_yellow">Player 2 🔑 0</div>
+      </section>
+      <p id="refactor-classic-progress" class="refactor_classic_progress" aria-live="polite">Saved Rescue Key progress has not been loaded.</p>
+      <p id="refactor-classic-turn" class="refactor_shell_turn" aria-live="polite">Ready to start</p>
+      <div class="refactor_battle_board_stage"><div id="refactor-classic-board" class="game_board_shell fink_3d_board" aria-label="Player versus Player board"></div></div>
+      <section class="refactor_shell_pills" aria-label="Player versus Player settings"><div id="refactor-classic-links-pill" class="refactor_shell_pill">Links · 4</div><div id="refactor-classic-round-pill" class="refactor_shell_pill">Players · 2</div><div id="refactor-classic-mode-pill" class="refactor_shell_pill">Mode · Single</div></section>
+      <div id="refactor-classic-choice" class="refactor_saved_choice" hidden><button type="button" data-classic-choice="resume">Resume saved game</button><button type="button" data-classic-choice="start-new">Start new game</button></div>
+      <p id="refactor-classic-status" class="refactor_result_announcement" aria-live="polite"></p>
+      <video id="refactor-classic-result-video" class="refactor_classic_result_video" hidden muted playsinline></video>
+      <div class="refactor_battle_actions is-single refactor_simulation_actions"><button id="refactor-classic-start" class="refactor_shell_start" type="button">Start game</button><button id="refactor-classic-pause" class="refactor_shell_return refactor_simulation_pause" type="button" hidden>Pause simulation</button><button id="refactor-classic-restart" class="refactor_shell_return refactor_simulation_pause" type="button" hidden>Restart simulation</button></div>
+    </section>
+    <section data-app-view="battle" class="refactor_app_view" aria-labelledby="refactor-battle-heading" hidden>
+      <header class="refactor_battle_heading">
+        <button class="refactor_shell_return refactor_info_back" data-app-route="journey" type="button">← Back to Journey map</button>
+        <h2 id="refactor-battle-heading">Journey battle</h2>
+      </header>
+      <section class="refactor_shell_players" aria-label="Battle players">
+        <div id="refactor-shell-red-player" class="refactor_shell_player refactor_shell_red">Journey Hero · 0 keys</div><strong>VS</strong><div id="refactor-shell-yellow-player" class="refactor_shell_player refactor_shell_yellow">Computer 2 · 0 keys</div>
+      </section>
+      <p id="refactor-shell-turn" class="refactor_shell_turn" aria-live="polite">Ready to start</p>
+      <div class="refactor_battle_board_stage"><div id="refactor-shell-board" class="game_board_shell" aria-label="Refactored Journey battle board"></div><video id="refactor-victory-video" class="refactor_victory_video" playsinline preload="auto" hidden aria-label="Journey victory scene"></video></div>
+      <section class="refactor_shell_pills" aria-label="Battle settings"><div id="refactor-shell-links" class="refactor_shell_pill">Links · 4</div><div id="refactor-shell-power" class="refactor_shell_pill">Power · Easy</div><div id="refactor-shell-speed" class="refactor_shell_pill">Speed · Normal</div></section>
+      <p id="refactor-shell-battle-status" class="refactor_result_announcement" aria-live="polite"></p>
+      <div class="refactor_battle_actions is-single"><button id="refactor-shell-start" class="refactor_shell_start" type="button">Start battle</button></div>
+    </section>
+      <small id="refactor-release-stamp" class="refactor_release_stamp" aria-label="Release version">Release · 2026_10_21_08:25:19</small>
+    <nav id="refactor-app-nav" class="refactor_app_nav" aria-label="Primary">
+      <button type="button" class="refactor_app_nav_link" data-app-route="home" aria-label="Home"><span aria-hidden="true">🏠</span><small>Home</small></button>
+      <button type="button" class="refactor_app_nav_link" data-app-route="games" aria-label="Games"><span aria-hidden="true">🎮</span><small>Games</small></button>
+      <button type="button" class="refactor_app_nav_link" data-app-route="hero" aria-label="Heroes"><span aria-hidden="true">⚔️</span><small>Heroes</small></button>
+      <button type="button" class="refactor_app_nav_link" data-app-route="settings" aria-label="Settings"><span aria-hidden="true">☰</span><small>Settings</small></button>
+      <button type="button" id="refactor-nav-store" class="refactor_app_nav_link" data-app-route="store" aria-label="My Store"><span aria-hidden="true">🛍️</span><small>Store</small></button>
+      <button type="button" class="refactor_app_nav_link" data-app-route="help" aria-label="Help and about"><span aria-hidden="true">ℹ️</span><small>Help</small></button>
+    </nav>
+  </main>
+  <footer class="refactor_sponsor_footer" aria-label="Sponsored banner area">
+    <span id="sponsor-ad-label" class="ad_label">Sponsored</span>
+    <span id="ad-slot" class="refactor_sponsor_slot" aria-hidden="true" data-rotation-seconds="30"></span>
+    <button type="button" id="sponsor-ad-card" class="sponsor_ad_card" aria-label="Sponsored message"></button>
+    <small id="sponsor-ad-status" class="sponsor_ad_status" aria-live="polite"></small>
+  </footer>
+  <div id="refactor-classic-profile-dialog" class="refactor_classic_dialog" hidden>
+    <form id="refactor-classic-profile-form" aria-labelledby="refactor-classic-profile-heading">
+      <h2 id="refactor-classic-profile-heading">Save your win</h2>
+      <p id="refactor-classic-profile-copy" class="refactor_app_note"></p>
+      <label>Your name <input id="refactor-classic-profile-name" required maxlength="24" autocomplete="nickname"></label>
+      <button class="refactor_shell_start" type="submit">Save name</button>
+    </form>
+  </div>
+  <div id="refactor-classic-computer-dialog" class="refactor_classic_dialog" hidden>
+    <form id="refactor-classic-computer-form" aria-labelledby="refactor-classic-computer-heading">
+      <h2 id="refactor-classic-computer-heading">Computer game setup</h2>
+      <p id="refactor-classic-setup-copy" class="refactor_app_note">Choose your colour and match settings before the board starts.</p>
+      <label id="refactor-classic-human-side-row">You play as <select id="refactor-classic-human-side"><option value="red">Red · Player 1</option><option value="yellow">Yellow · Player 2</option></select></label>
+      <label id="refactor-classic-computer-human-row" hidden>Human player <select id="refactor-classic-computer-human"></select></label>
+      <label id="refactor-classic-new-computer-row" hidden>New player name <input id="refactor-classic-new-computer" maxlength="24" autocomplete="nickname"></label>
+      <label id="refactor-classic-friend-red-row" hidden>Red player <select id="refactor-classic-friend-red"></select></label>
+      <label id="refactor-classic-new-friend-red-row" hidden>New Red player name <input id="refactor-classic-new-friend-red" maxlength="24" autocomplete="nickname"></label>
+      <label id="refactor-classic-friend-yellow-row" hidden>Yellow player <select id="refactor-classic-friend-yellow"></select></label>
+      <label id="refactor-classic-new-friend-yellow-row" hidden>New Yellow player name <input id="refactor-classic-new-friend-yellow" maxlength="24" autocomplete="nickname"></label>
+      <label>Links to win <select id="refactor-classic-computer-link-target"><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></label>
+      <label id="refactor-classic-computer-difficulty-row">Computer power <select id="refactor-classic-computer-difficulty"><option value="easy">Easy</option><option value="medium">Normal</option><option value="hard">Hard</option><option value="very hard">Very hard</option><option value="impossible">Impossible</option></select></label>
+      <label id="refactor-classic-computer-pace-row">Computer speed <select id="refactor-classic-computer-pace"><option value="relaxed">Relaxed</option><option value="normal" selected>Normal</option><option value="fast">Fast</option><option value="rapid">Rapid</option></select></label>
+      <div class="refactor_classic_dialog_actions"><button type="button" id="refactor-classic-computer-cancel">Cancel</button><button type="submit">Start game</button></div>
+    </form>
+  </div>
+  <section id="refactor-launch-story" class="refactor_launch_overlay" role="dialog" aria-modal="true" aria-labelledby="refactor-launch-title" hidden>
+    <div class="refactor_launch_card"><img class="refactor_launch_sage" src="images/mama-sage.png" alt="Mama Sage, keeper of the old road stories"><p id="refactor-launch-kicker" class="eyebrow">A mother sage's warning</p><h2 id="refactor-launch-title">The Finks Broke the Links</h2><p id="refactor-launch-copy"></p><button id="refactor-launch-dismiss" class="refactor_shell_start" type="button">Enter the Realm</button></div>
+  </section>
+  <section id="refactor-daily-checkin" class="refactor_checkin_overlay" role="dialog" aria-modal="true" aria-labelledby="refactor-checkin-title" hidden>
+    <div class="refactor_checkin_card"><p class="eyebrow">A small monster hunt</p><h2 id="refactor-checkin-title">Daily Journey Check-in</h2><p id="refactor-checkin-subtitle" class="refactor_checkin_subtitle"></p><div id="refactor-checkin-calendar" class="refactor_checkin_calendar" role="list" aria-label="Last seven check-in days"></div><p id="refactor-checkin-status" class="refactor_checkin_status" aria-live="polite"></p><button id="refactor-checkin-close" class="refactor_checkin_close" type="button">Continue Journey</button></div>
+  </section>
+  <section id="refactor-invasion-saver" class="refactor_invasion_saver" role="dialog" aria-modal="true" aria-labelledby="refactor-invasion-title" hidden>
+    <div class="refactor_invasion_stage"><h2 id="refactor-invasion-title" class="refactor_invasion_title">The Fink Invasion</h2><p class="refactor_invasion_copy">Ten Finks tear through the Realm’s links. Stand against the swarm and drive them back into the fire.</p><div class="refactor_invasion_links" aria-hidden="true"></div><div class="refactor_invasion_finks" aria-hidden="true"><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span><span class="refactor_invasion_fink"><i class="invasion_fink_limb left"></i><i class="invasion_fink_limb right"></i><b class="invasion_fink_body"></b></span></div><div class="refactor_invasion_hero" aria-hidden="true"><i class="invasion_hero_shield"></i></div><p class="refactor_invasion_status" aria-live="polite">Restoring the broken links…</p><p class="refactor_invasion_hint">Tap, click, or press a key to enter Journey</p></div>
+  </section>
+  <audio id="refactor-journey-map-audio" preload="auto"><source src="sound/monster_wisper_sound.mp3" type="audio/mpeg"></audio>
+  <audio id="refactor-battle-audio" preload="auto"><source src="sound/tribal_percussion_action_sound.mp3" type="audio/mpeg"></audio>
+  <audio id="refactor-move-audio" preload="auto"><source src="sound/ping.wav" type="audio/wav"></audio>
+  <audio id="refactor-human-win-audio" preload="auto"><source src="sound/drumroll_tada_sound.mp3" type="audio/mpeg"></audio>
+  <audio id="refactor-computer-win-audio" preload="auto"><source src="sound/monster_roar_sound.mp3" type="audio/mpeg"></audio>
+  <script src="js/audio-manager.js?v=20261019-1"></script>
+  <script src="js/app-router.js?v=20261019-1"></script>
+  <script src="js/anonymous-player.js?v=20261011-1"></script>
+  <script src="js/anonymous-identity.js?v=20261025-1"></script>
+  <script src="js/key-balance-store.js?v=20261026-1"></script>
+  <script src="js/journey-store.js?v=20260825-3"></script>
+  <script src="js/hero-store.js?v=20261026-1"></script>
+  <script src="js/journey-run-store.js?v=20261025-1"></script>
+  <script src="js/rescue-spend-transaction.js?v=20261025-1"></script>
+  <script src="js/classic-rescue-transaction.js?v=20261025-1"></script>
+  <script src="js/daily-checkin-store.js?v=20261025-1"></script>
+  <script src="js/rewards-boundary.js?v=20261025-1"></script>
+  <script src="js/journey-battle-store.js?v=20261019-1"></script>
+  <script src="js/game-core.js?v=20261019-1"></script>
+  <script src="js/match-session.js?v=20261020-4"></script>
+  <script src="js/match-store.js?v=20261019-1"></script>
+  <script src="js/profile-store.js?v=20261019-1"></script>
+  <script src="js/refactor-avatar-presenter.js?v=20260909-2"></script>
+  <script src="js/profile-key-adapter.js?v=20260826-1"></script>
+  <script src="js/computer-engine.js?v=20260909-1"></script>
+  <script src="js/board-chaos.js?v=20260830-1"></script>
+  <script>
+    (function() {
+      var audio = window.FinkAudioManager.create();
+      audio.register("journey-map", document.getElementById("refactor-journey-map-audio"));
+      audio.register("battle", document.getElementById("refactor-battle-audio"));
+      audio.register("move", document.getElementById("refactor-move-audio"));
+      audio.register("human-win", document.getElementById("refactor-human-win-audio"));
+      audio.register("computer-win", document.getElementById("refactor-computer-win-audio"));
+      var SHOP_VISIBLE_KEY = "fink.settings.shop-visible";
+      var SHOP_PUBLICLY_AVAILABLE = false;
+      if (window.FINK_MONETIZATION && window.FINK_MONETIZATION.shopPubliclyAvailable === true) {
+        SHOP_PUBLICLY_AVAILABLE = true;
+      }
+      function shopVisible() { return SHOP_PUBLICLY_AVAILABLE === true; }
+      function setShopVisible(visible) {
+        SHOP_PUBLICLY_AVAILABLE = false;
+        try { localStorage.setItem(SHOP_VISIBLE_KEY, "false"); } catch (error) {}
+      }
+      function applyShopVisibility() {
+        var visible = shopVisible();
+        var nav = document.getElementById("refactor-nav-store");
+        if (nav) { nav.hidden = !visible; nav.setAttribute("aria-hidden", visible ? "false" : "true"); nav.setAttribute("tabindex", visible ? "0" : "-1"); nav.disabled = !visible; }
+        var checkbox = document.getElementById("refactor-shop-visible");
+        if (checkbox) { checkbox.checked = visible; checkbox.disabled = true; checkbox.setAttribute("aria-disabled", visible ? "false" : "true"); }
+        var lockedMsg = document.getElementById("refactor-shop-locked-message");
+        if (lockedMsg) lockedMsg.hidden = visible;
+      }
+      window.FinkRefactorShell = {audio: audio, shopVisible: shopVisible, setShopVisible: setShopVisible, router: window.FinkAppRouter.create({shell: document.getElementById("refactor-app-shell"), audio: audio, routes: {home: {view: "home", scene: null}, journey: {view: "journey-map", scene: "journey-map"}, mission: {view: "mission", scene: "journey-map"}, battle: {view: "battle", scene: "battle"}, classic: {view: "classic", scene: null}, games: {view: "games", scene: null}, settings: {view: "settings", scene: null}, store: {view: "store", scene: null}, "saved-games": {view: "saved-games", scene: null}, scoreboard: {view: "scoreboard", scene: null}, about: {view: "help", scene: null}, privacy: {view: "privacy", scene: null}, help: {view: "help", scene: null}, hero: {view: "hero", scene: null}, "hero-gallery": {view: "hero-gallery", scene: null}, "monster-gallery": {view: "monster-gallery", scene: null}, "victory-wall": {view: "victory-wall", scene: null}}, canNavigate: function(route) { if (route === "store" && !shopVisible()) return "home"; return true; }, onRouteChange: function(route) { document.dispatchEvent(new CustomEvent("fink:route-changed", {detail: {route: route}})); }})};
+      window.FinkRefactorShell.shopVisible = shopVisible;
+      window.FinkRefactorShell.setShopVisible = setShopVisible;
+      applyShopVisibility();
+      var shopCheckbox = document.getElementById("refactor-shop-visible");
+      if (shopCheckbox) shopCheckbox.addEventListener("change", function() { setShopVisible(shopCheckbox.checked); applyShopVisibility(); if (!shopCheckbox.checked && window.FinkRefactorShell.router.current() === "store") window.FinkRefactorShell.router.navigate("home", true); });
+
+      // Anonymous application identity (stage 1). This creates/retrieves the
+      // stable anonymous identity ONLY. It does not touch player names,
+      // profiles, heroes, keys, saved matches, scoreboards, or the name prompt.
+      // Failures are swallowed so app init can never break on identity.
+      var anonymous = null;
+      if (window.FinkAnonymousIdentity) {
+        var result = window.FinkAnonymousIdentity.create().ensure();
+        if (result && result.ok) anonymous = result.identity;
+      }
+      window.FinkRefactorShell.anonymous = anonymous;
+      // Per-side anonymous-session designation (stage 2). The classic view
+      // calls these to mark an explicitly chosen side as anonymous. Nothing
+      // here touches player names, profiles, heroes, keys, scoreboards, or
+      // saved-match configuration.
+      window.FinkRefactorShell.setAnonymousSide = function(side, isAnonymous) {
+        var classic = window.FinkRefactorClassicView;
+        if (classic && typeof classic.setAnonymousSide === "function") {
+          return classic.setAnonymousSide(side, isAnonymous);
+        }
+        return false;
+      };
+      window.FinkRefactorShell.isAnonymousSide = function(side) {
+        var classic = window.FinkRefactorClassicView;
+        if (classic && typeof classic.isAnonymousSide === "function") {
+          return classic.isAnonymousSide(side);
+        }
+        return false;
+      };
+      window.FinkRefactorShell.router.start();
+      window.FinkRefactorShell.router.navigate("home", true);
+      var appearanceButton = document.getElementById("refactor-toggle-appearance");
+      function applyAppearance(mode) {
+        mode = mode === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-appearance", mode);
+        // The label names the mode that is active, so it always agrees with
+        // the aria-pressed state below.
+        appearanceButton.textContent = mode === "dark" ? "☾ Night mode" : "☀ Day mode";
+        appearanceButton.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+        try { localStorage.setItem("appearance", mode); } catch (error) {}
+      }
+      var savedAppearance = "light";
+      try { savedAppearance = localStorage.getItem("appearance") || "light"; } catch (error) {}
+      applyAppearance(savedAppearance);
+      appearanceButton.addEventListener("click", function() { applyAppearance(document.documentElement.getAttribute("data-appearance") === "dark" ? "light" : "dark"); });
+      document.addEventListener("visibilitychange", function() { if (document.visibilityState === "hidden") audio.suspend(); else audio.resume(); });
+
+      /*
+       * Wallet reconciliation on every menu transition.
+       *
+       * The active player's Rescue Key balance must stay consistent across
+       * views without a page refresh. A navigation is therefore treated as an
+       * additional reconciliation trigger: it never replaces the
+       * fink:wallet-changed notification fired by an actual earning or
+       * spending transaction, and it never creates, duplicates, or discards
+       * keys.
+       *
+       * On every route change:
+       *   1. Identify the active player by stable identity (hero roster).
+       *   2. Publish the latest canonical local balance immediately so the
+       *      destination view renders without waiting for the server.
+       *   3. Refresh the server balance asynchronously; when it lands, publish
+       *      the updated balance. Out-of-order responses and player changes in
+       *      flight are discarded.
+       */
+      (function() {
+        var balanceStore = window.FinkKeyBalanceStore && typeof window.FinkKeyBalanceStore.create === "function"
+          ? window.FinkKeyBalanceStore.create(window.localStorage) : null;
+        var heroStore = window.FinkHeroStore && typeof window.FinkHeroStore.create === "function"
+          ? window.FinkHeroStore.create(window.localStorage) : null;
+        if (!balanceStore || !heroStore) return;
+        var reconciling = false;
+        var reconcileRequestId = 0;
+        function activePlayerName() {
+          try {
+            var active = heroStore.active();
+            return (active && active.name) ? String(active.name) : "";
+          } catch (error) { return ""; }
+        }
+        function dispatchWalletReconciled(name, balance) {
+          if (!window.document || typeof window.document.dispatchEvent !== "function") return;
+          var id;
+          try { id = balanceStore.playerIdentity(name).playerId; }
+          catch (error) { id = String(name || "").trim().toLowerCase(); }
+          window.document.dispatchEvent(new CustomEvent("fink:wallet-changed", {
+            detail: {
+              playerName: String(name || "").trim(),
+              playerId: id,
+              available: Number(balance) || 0,
+              change: "reconcile",
+              timestamp: new Date().toISOString()
+            }
+          }));
+        }
+        function reconcileActivePlayer() {
+          var name = activePlayerName();
+          if (!name) return;
+          // Publish the canonical balance immediately: the destination view
+          // renders with the latest available keys without a server round trip.
+          dispatchWalletReconciled(name, balanceStore.available(name));
+          var cfg = window.FINK_MONETIZATION || {};
+          if (!(cfg && cfg.workerUrl && window.FinkEntitlementSession && window.FinkEntitlementClient)) return;
+          if (reconciling) return; // a server refresh is already in flight; its result covers this navigation
+          var requestId = ++reconcileRequestId;
+          reconciling = true;
+          try {
+            var sessionClient = window.FinkEntitlementSession.create({baseUrl: cfg.workerUrl});
+            var entitlementClient = window.FinkEntitlementClient.create({baseUrl: cfg.workerUrl, session: sessionClient});
+            balanceStore.refreshServerBalance(name, entitlementClient).then(function(result) {
+              reconciling = false;
+              if (requestId !== reconcileRequestId) return; // a newer navigation superseded this response
+              var currentName = activePlayerName();
+              if (currentName !== name) return; // the player changed while the refresh was in flight
+              if (result && result.ok) {
+                dispatchWalletReconciled(name, balanceStore.available(name));
+              }
+            }).catch(function() {
+              reconciling = false;
+            });
+          } catch (error) {
+            reconciling = false;
+          }
+        }
+        document.addEventListener("fink:route-changed", function(event) {
+          if (!event.detail || typeof event.detail.route !== "string") return;
+          reconcileActivePlayer();
+        });
+      })();
+
+    })();
+  </script>
+  <script src="js/refactor-journey-view.js?v=20261019-1"></script>
+  <script src="js/refactor-hero-view.js?v=20261019-1"></script>
+  <script src="js/refactor-avatar-gallery.js?v=20260909-1"></script>
+  <script src="js/refactor-battle-view.js?v=20261025-1"></script>
+  <script src="js/refactor-battle-view-3d.js?v=20261025-1"></script>
+  <script>
+    (function() {
+      var key = "fink.journey.board-mode";
+      var button2d = document.getElementById("refactor-board-style-2d");
+      var button3d = document.getElementById("refactor-board-style-3d");
+      if (!button2d || !button3d) return;
+
+      function getMode() {
+        try {
+          return localStorage.getItem(key) === "3d" ? "3d" : "2d";
+        } catch (error) {
+          return "2d";
+        }
+      }
+
+      function render() {
+        var mode = getMode();
+        button2d.classList.toggle("is-selected", mode === "2d");
+        button3d.classList.toggle("is-selected", mode === "3d");
+        button2d.setAttribute("aria-pressed", mode === "2d" ? "true" : "false");
+        button3d.setAttribute("aria-pressed", mode === "3d" ? "true" : "false");
+      }
+
+      function choose(mode) {
+        try {
+          localStorage.setItem(key, mode);
+        } catch (error) {}
+        render();
+        document.dispatchEvent(new CustomEvent("fink:board-mode-changed", {
+          detail: { mode: mode }
+        }));
+      }
+
+      button2d.addEventListener("click", function() { choose("2d"); });
+      button3d.addEventListener("click", function() { choose("3d"); });
+
+      document.addEventListener("fink:route-changed", function(event) {
+        if (event.detail && event.detail.route === "settings") render();
+      });
+
+      render();
+    })();
+  </script>
+  <script src="js/refactor-audio-settings-view.js?v=20260825-1"></script>
+  <script src="js/refactor-info-views.js?v=20260831-3"></script>
+  <script src="js/refactor-classic-view.js?v=20261026-1"></script>
+  <script src="js/refactor-saved-games-view.js?v=20260830-1"></script>
+  <script src="js/refactor-launch-story.js?v=20260826-1"></script>
+  <script src="js/refactor-daily-checkin-view.js?v=20261025-1"></script>
+  <script src="js/refactor-invasion-saver.js?v=20261019-1"></script>
+  <script src="js/monetization.js?v=20261019-1"></script>
+  <script src="js/fink-config.js?v=20261022-1"></script>
+  <script src="js/entitlement-client.js?v=20261026-1"></script>
+  <script src="js/entitlement-session.js?v=20261021-1"></script>
+  <script src="js/monetization-providers.js?v=20261021-1"></script>
+  <script src="js/refactor-rescue-keys-view.js?v=20261009-1"></script>
+  <script src="js/storylive.js?v=20261011-1"></script>
+  <script src="js/refactor-home-montage.js?v=20261021-1"></script>
+  <script src="js/storylive-controller.js?v=20261011-1"></script>
+  <script>
+    window.FINK_CONTENT = Object.assign({ avatarVideosBaseUrl: (location.origin && /^https?:/.test(location.origin)) ? (location.origin + "/download/") : "" }, window.FINK_CONTENT || {});
+  </script>
+  <script src="js/content-catalog.js?v=20261223-1"></script>
+  <script src="js/content-store.js?v=20261223-1"></script>
+  <script src="js/content-manager.js?v=20261223-1"></script>
+  <script src="js/content-ui.js?v=20261223-1"></script>
+  <script src="js/content-init.js?v=20261223-1"></script>
+  <script src="js/release-metadata.js?v=20261223-1"></script>
+  <script src="js/reporting.js?v=20261223-1"></script>
+</body>
+</html>
