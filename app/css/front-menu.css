@@ -1,0 +1,1244 @@
+/* ========================================================================
+   Fink Command Interface — shared visual system design tokens
+   Deep navy/charcoal surfaces, restrained cyan/teal/electric-blue accents.
+   These tokens are scoped to home/panels only; they never target board cells.
+   ======================================================================== */
+:root {
+  --fink-surface-navy: #061121;
+  --fink-surface-charcoal: #0b1c30;
+  --fink-surface-card: rgba(7, 30, 45, 0.88);
+  --fink-surface-card-hover: rgba(12, 48, 68, 0.94);
+  --fink-accent-cyan: #6ec4d2;
+  --fink-accent-teal: #4da8b3;
+  --fink-accent-blue: #278aa8;
+  --fink-accent-electric: #00d4ff;
+  --fink-text-primary: #f4fbff;
+  --fink-text-secondary: #e2f4f8;
+  --fink-text-muted: #cceaf1;
+  --fink-border: rgba(110, 196, 210, 0.45);
+  --fink-border-strong: rgba(110, 196, 210, 0.75);
+  --fink-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  --fink-shadow-inset: inset 0 1px rgba(255, 255, 255, 0.08);
+  --fink-radius: 16px;
+  --fink-radius-lg: 20px;
+  --fink-focus: 3px solid #fff1a8;
+  --fink-focus-offset: 3px;
+  --fink-tap-min: 44px;
+}
+
+/* Shared panel/card component — reusable across home, game, heroes, settings, store, help.
+   Never targets board cells; uses narrowly scoped .refactor_* classes only. */
+.refactor_panel {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid var(--fink-border);
+  border-radius: var(--fink-radius-lg);
+  background: var(--fink-surface-card);
+  box-shadow: var(--fink-shadow), var(--fink-shadow-inset);
+  width: min(100%, 600px);
+  box-sizing: border-box;
+}
+
+.refactor_panel > h2,
+.refactor_panel > h3 {
+  margin: 0 0 8px;
+  color: #fff3b4;
+  font: 700 clamp(18px, 4vw, 22px)/1.15 Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+.refactor_panel > p.refactor_panel_desc {
+  margin: 0 0 14px;
+  color: var(--fink-text-secondary);
+  font: 14px/1.5 Arial, sans-serif;
+}
+
+.refactor_panel_actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+.refactor_panel_action {
+  width: 100%;
+  min-height: var(--fink-tap-min);
+  padding: 10px 14px;
+  border: 1px solid var(--fink-border-strong);
+  border-radius: var(--fink-radius);
+  background: linear-gradient(#f9d75e, #e9aa18);
+  color: #1b2830;
+  font: 700 14px/1.15 Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.26);
+}
+
+.refactor_panel_action:focus-visible {
+  outline: var(--fink-focus);
+  outline-offset: var(--fink-focus-offset);
+}
+
+.refactor_panel_action:hover {
+  filter: brightness(1.06);
+}
+
+.refactor_panel_action.secondary {
+  background: rgba(7, 30, 45, 0.72);
+  color: var(--fink-text-primary);
+  border-color: var(--fink-border);
+}
+
+/* Shared section kicker for consistent typography across panels */
+.refactor_panel_kicker {
+  margin: 0 0 6px;
+  color: #f4c542;
+  font: 800 11px/1.2 Arial, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Home screen — primary keep-first decision surface */
+.refactor_home_welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 210px;
+  box-sizing: border-box;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid rgba(150, 224, 238, .7);
+  border-radius: 18px;
+  background: linear-gradient(90deg, rgba(5, 25, 39, .96), rgba(7, 30, 45, .76) 62%, rgba(7, 30, 45, .46)), url("../images/journey-battle-scenes-v1.png") left top / 400% 200%;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
+}
+
+/* The atlas crop keeps the welcome panel tied to Fink's existing Realm art. */
+.refactor_home_welcome::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(0deg, rgba(4, 19, 31, .24), transparent 70%);
+}
+
+.refactor_home_kicker,
+.refactor_game_kicker {
+  margin: 0;
+  color: #f4c542;
+  font: 800 11px/1.2 Arial, sans-serif;
+  letter-spacing: .12em;
+}
+
+.refactor_home_welcome h2 {
+  max-width: 13ch;
+  margin: 0;
+  color: #fff8dc;
+  font: 700 clamp(25px, 6vw, 34px)/1.05 Georgia, serif;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+}
+
+.refactor_home_welcome > p:not(.refactor_home_kicker) {
+  max-width: 42ch;
+  margin: 0;
+  color: #e2f4f8;
+  font: 15px/1.45 Arial, sans-serif;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .8);
+}
+
+.refactor_home_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.refactor_home_actions button {
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 24px;
+  font: 700 14px/1.15 Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.refactor_home_primary {
+  border: 2px solid #fff1a8;
+  background: linear-gradient(#f9d75e, #e9aa18);
+  color: #1b2830;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .7);
+}
+
+.refactor_home_primary span { margin-left: 8px; font-size: 18px; }
+
+.refactor_home_secondary {
+  border: 1px solid rgba(199, 238, 246, .75);
+  background: rgba(7, 30, 45, .72);
+  color: #f4fbff;
+}
+
+.refactor_home_actions button:hover { filter: brightness(1.08); }
+.refactor_home_actions button:focus-visible,
+.refactor_game_actions button:focus-visible,
+.refactor_journey_launch_card button:focus-visible {
+  outline: 3px solid #fff1a8;
+  outline-offset: 3px;
+}
+
+.refactor_home_view .refactor_storylive_stage { min-height: 210px; }
+.refactor_home_view .refactor_storylive_actions .refactor_mode_action { width: auto; }
+
+/* The persistent six-icon bar needs visible labels to stay self-explanatory. */
+.refactor_app_nav_link { gap: 3px; }
+.refactor_app_nav_link small {
+  display: block;
+  color: inherit;
+  font: 9px/1 Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+/* Separate the story campaign and quick matches from saved-game utilities. */
+.refactor_app_view[data-app-view="games"] {
+  padding: clamp(12px, 2.5vw, 20px);
+  background: radial-gradient(ellipse at 50% 0, rgba(32, 122, 150, .24), rgba(18, 63, 90, .42) 52%);
+}
+
+.refactor_app_view[data-app-view="games"] > h2 {
+  margin: 2px 0 4px;
+  color: #fff8dc;
+  font: 700 clamp(23px, 4vw, 30px)/1.1 Georgia, serif;
+}
+
+.refactor_app_view[data-app-view="games"] > .refactor_app_note {
+  margin: 0 0 12px;
+  color: #d1e7ed;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.refactor_journey_launch_card {
+  width: min(100%, 600px);
+  margin: 0 auto 14px;
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid #f4c542;
+  background: linear-gradient(135deg, rgba(30, 87, 111, .98), rgba(12, 48, 68, .96));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .18), inset 0 1px rgba(255, 255, 255, .08);
+}
+
+.refactor_journey_launch_card h3 {
+  margin: 5px 0 7px;
+  color: #fff3b4;
+  font: 700 22px/1.12 Georgia, serif;
+}
+
+.refactor_journey_launch_card > .refactor_app_note {
+  max-width: 52ch;
+  margin: 0;
+  color: #e2f2f5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.refactor_journey_launch_card .refactor_info_actions {
+  width: 100%;
+  margin: 12px 0 0;
+}
+
+.refactor_journey_launch_card .refactor_mode_action {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  border-color: #ffe89a;
+  background: linear-gradient(#f9d75e, #e9aa18);
+  color: #1b2830;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .26);
+}
+
+.refactor_games_section_heading {
+  width: min(100%, 600px);
+  margin: 2px auto 8px;
+  color: #cceaf1;
+  font: 700 14px/1.2 Arial, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.refactor_app_view[data-app-view="games"] .refactor_game_actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 600px);
+  margin: 0 auto;
+}
+
+.refactor_app_view[data-app-view="games"] .refactor_game_actions .refactor_mode_action {
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 9px;
+  border-radius: 14px;
+  line-height: 1.2;
+}
+
+.refactor_app_view[data-app-view="games"] .refactor_quick_play_action {
+  min-height: 76px;
+  border-color: #6ec4d2;
+  background: #147b9e;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .16), 0 4px 10px rgba(0, 0, 0, .15);
+}
+
+.refactor_quick_play_action small {
+  display: block;
+  margin-top: 5px;
+  color: #d4edf2;
+  font: 12px/1.25 Arial, sans-serif;
+}
+
+.refactor_app_view[data-app-view="games"] .refactor_games_utility {
+  min-height: 44px;
+  border-color: #477e8d;
+  background: rgba(9, 44, 63, .82);
+  color: #d4e9ee;
+  font-size: 13px;
+}
+
+html[data-appearance="light"] .refactor_home_welcome {
+  border-color: #278aa8;
+  box-shadow: 0 10px 24px rgba(14, 61, 78, .18);
+}
+
+html[data-appearance="light"] .refactor_home_secondary {
+  border-color: #8ad5e3;
+  background: rgba(7, 30, 45, .84);
+}
+
+@media (min-width: 760px) {
+  .refactor_home_welcome { min-height: 260px; padding: 32px; }
+  .refactor_home_actions { gap: 12px; }
+  .refactor_app_view[data-app-view="games"] .refactor_game_actions { gap: 12px; }
+}
+
+@media (max-width: 520px) {
+  .refactor_home_welcome { min-height: 204px; padding: 16px; }
+  .refactor_home_welcome > p:not(.refactor_home_kicker) { font-size: 14px; }
+  .refactor_home_actions { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .refactor_home_actions button { width: 100%; min-height: 44px; }
+  .refactor_app_view[data-app-view="games"] { padding: 10px; }
+  .refactor_journey_launch_card { margin-bottom: 12px; }
+  .refactor_app_view[data-app-view="games"] .refactor_game_actions { gap: 7px; }
+  .refactor_app_view[data-app-view="games"] .refactor_game_actions .refactor_mode_action { padding: 9px 7px; font-size: 13px; }
+  .refactor_quick_play_action small { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refactor_home_actions button { transition: none; }
+}
+
+/* Mobile-first home screen: compact cards, full-width touch targets,
+   readable text without zooming, no horizontal overflow. */
+@media (max-width: 480px) {
+  .refactor_home_welcome {
+    min-height: 192px;
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .refactor_home_welcome h2 {
+    font-size: clamp(20px, 10vw, 28px);
+    max-width: none;
+  }
+  .refactor_panel_desc {
+    font-size: 13px;
+    max-width: none;
+  }
+  .refactor_home_actions {
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .refactor_panel_action {
+    min-height: 48px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .refactor_panel_action.secondary {
+    font-size: 13px;
+  }
+  .refactor_home_kicker {
+    font-size: 10px;
+  }
+}
+
+/* Narrow phone: stack panels vertically with breathing room */
+@media (max-width: 480px) and (max-height: 736px) {
+  .refactor_home_welcome {
+    min-height: auto;
+    padding: 12px;
+  }
+  .refactor_home_welcome h2 {
+    font-size: 24px;
+  }
+}
+
+/* Wider phones and small tablets: enhance spacing and card width */
+@media (min-width: 481px) and (max-width: 759px) {
+  .refactor_home_welcome {
+    padding: 20px;
+    min-height: 220px;
+  }
+  .refactor_home_actions {
+    gap: 10px;
+  }
+  .refactor_panel_action {
+    min-height: 50px;
+    font-size: 15px;
+  }
+}
+
+/* ========================================================================
+   Command Interface — destination cards, panels and navigation states
+   Added for the surrounding-interface redesign. These rules only target
+   shell chrome (menus, panels, navigation); they never target board cells.
+   ======================================================================== */
+
+/* A hidden control must never be painted: several panels use the hidden
+   attribute to retire a control (for example the StoryLive showcase button
+   once the showcase is on screen). */
+button[hidden],
+a[hidden] { display: none !important; }
+
+/* Destination cards — the Games menu and other mode pickers. */
+.refactor_mode_cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  width: min(100%, 720px);
+  margin: 0 auto;
+}
+
+.refactor_mode_card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--fink-tap-min);
+  padding: 14px 16px;
+  text-align: left;
+  border: 1px solid var(--fink-border);
+  border-radius: var(--fink-radius);
+  background: linear-gradient(160deg, rgba(13, 44, 62, .95), rgba(7, 26, 42, .95));
+  color: var(--fink-text-primary);
+  font-family: Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--fink-shadow), var(--fink-shadow-inset);
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+
+.refactor_mode_card:hover,
+.refactor_mode_card:focus-visible {
+  border-color: var(--fink-accent-cyan);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .34), 0 0 0 1px rgba(110, 196, 210, .35);
+}
+
+.refactor_mode_card:focus-visible {
+  outline: var(--fink-focus);
+  outline-offset: var(--fink-focus-offset);
+}
+
+.refactor_mode_card_icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(0, 212, 255, .12);
+  border: 1px solid rgba(0, 212, 255, .3);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.refactor_mode_card_body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.refactor_mode_card_kicker {
+  color: var(--fink-accent-cyan);
+  font: 800 10px/1.2 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.refactor_mode_card_title {
+  color: #fff3b4;
+  font: 700 18px/1.15 Georgia, serif;
+}
+
+.refactor_mode_card_desc {
+  color: var(--fink-text-secondary);
+  font: 13px/1.45 Arial, sans-serif;
+}
+
+/* Panels that group informational content (Heroes records, Help and legal). */
+.refactor_help_links {
+  width: min(100%, 600px);
+  margin: 10px auto;
+}
+
+.refactor_help_links h3 {
+  margin: 0 0 6px;
+  color: #fff3b4;
+  font: 700 17px/1.2 Georgia, serif;
+}
+
+.refactor_help_links .refactor_info_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.refactor_help_links .refactor_info_actions .refactor_mode_action {
+  flex: 1 1 180px;
+  width: auto;
+  min-height: var(--fink-tap-min);
+  text-align: center;
+}
+
+/* Battle heading row — the return control sits beside the title, outside the
+   board shell, so the gameplay board itself is untouched. */
+.refactor_battle_heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(100%, 640px);
+  margin: 0 auto 6px;
+}
+
+.refactor_battle_heading h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  text-align: center;
+}
+
+.refactor_battle_heading .refactor_shell_return {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Navigation: make the active destination unmistakable without changing the
+   six-item structure. */
+.refactor_app_nav_link {
+  position: relative;
+  transition: color .15s ease, transform .15s ease;
+}
+
+.refactor_app_nav_link.is-selected {
+  color: #f4c542;
+  transform: translateY(-1px);
+}
+
+.refactor_app_nav_link.is-selected::after {
+  box-shadow: 0 0 10px rgba(244, 197, 66, .75);
+}
+
+/* Narrow screens: one card per row, comfortable tap targets, no clipping. */
+@media (max-width: 520px) {
+  .refactor_mode_cards { grid-template-columns: 1fr; gap: 10px; }
+  .refactor_mode_card { padding: 12px 13px; }
+  .refactor_mode_card_icon { width: 38px; height: 38px; font-size: 19px; }
+  .refactor_mode_card_title { font-size: 17px; }
+  .refactor_mode_card_desc { font-size: 12.5px; }
+  .refactor_battle_heading { flex-wrap: wrap; }
+  .refactor_battle_heading h2 { order: -1; flex: 1 0 100%; text-align: left; }
+  .refactor_help_links .refactor_info_actions .refactor_mode_action { flex: 1 1 100%; }
+}
+
+/* The Home view is a flex column inside a scrolling panel. Flex children
+   shrink by default, which clipped the Home actions (the "Explore game modes"
+   button was cut in half on a 360px screen). The panels keep their natural
+   height and the view scrolls instead. */
+.refactor_home_view > * { flex: 0 0 auto; }
+.refactor_home_welcome { overflow: hidden; }
+
+/* ========================================================================
+   Command Interface — Settings, Store, Help and full-viewport behaviour
+   ======================================================================== */
+
+/* --- Settings: the same panel language the Games menu uses -------------- */
+.refactor_settings_title,
+.refactor_store_title,
+.refactor_help_title {
+  margin: 2px 0 10px;
+  color: #fff8dc;
+  font: 700 clamp(21px, 4.4vw, 28px)/1.12 Georgia, serif;
+}
+
+.refactor_settings_section {
+  width: min(100%, 600px);
+  margin: 0 auto 12px;
+  padding: clamp(12px, 2.6vw, 18px);
+  border: 1px solid var(--fink-border);
+  border-radius: var(--fink-radius);
+  background: var(--fink-surface-card);
+  box-shadow: var(--fink-shadow), var(--fink-shadow-inset);
+}
+
+.refactor_settings_section > h3 {
+  margin: 0 0 5px;
+  color: #fff3b4;
+  font: 700 clamp(15px, 3.2vw, 18px)/1.2 Georgia, serif;
+}
+
+.refactor_settings_section > .refactor_app_note {
+  margin: 0 0 10px;
+  color: var(--fink-text-secondary);
+  font: 13px/1.5 Arial, sans-serif;
+}
+
+.refactor_settings_section > .refactor_app_note:last-child {
+  margin-bottom: 0;
+}
+
+.refactor_settings_section .refactor_audio_choices {
+  /* The group is centred inside its section. The base rule centres it with
+     `margin: 12px auto`; that had been replaced by a left margin here, which
+     is why the controls sat on the left of the wide section boxes. The
+     two-column arrangement and the button sizes are unchanged. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 430px;
+  margin: 0 auto 8px;
+}
+/* A section with a single control (Appearance) centres that control inside
+   the group instead of leaving it in the first grid column. */
+.refactor_settings_section .refactor_audio_choices > .refactor_audio_choice:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: auto;
+}
+
+.refactor_settings_section .refactor_audio_choices:last-child {
+  margin-bottom: 0;
+}
+
+.refactor_settings_section .refactor_audio_choice {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: var(--fink-tap-min);
+  padding: 9px 12px;
+  font-size: 13px;
+  white-space: normal;
+}
+
+/* --- Store: readable Rescue Key presentation --------------------------- */
+.refactor_store_intro,
+.refactor_help_intro {
+  width: min(100%, 600px);
+  margin: 0 auto 12px;
+  color: var(--fink-text-secondary);
+  font: 13.5px/1.5 Arial, sans-serif;
+}
+
+.refactor_store_section {
+  width: min(100%, 600px);
+  margin: 0 auto 12px;
+  padding: clamp(12px, 2.6vw, 18px);
+  border: 1px solid var(--fink-border);
+  border-radius: var(--fink-radius);
+  background: var(--fink-surface-card);
+  box-shadow: var(--fink-shadow), var(--fink-shadow-inset);
+}
+
+.refactor_store_section > h3 {
+  margin: 0 0 6px;
+  color: #fff3b4;
+  font: 700 clamp(16px, 3.4vw, 19px)/1.2 Georgia, serif;
+}
+
+.refactor_store_badge {
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  border: 1px solid rgba(244, 197, 66, .45);
+  border-radius: 10px;
+  background: rgba(244, 197, 66, .1);
+  color: #ffe9a8;
+  font: 12.5px/1.45 Arial, sans-serif;
+}
+
+.refactor_store_field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.refactor_store_field > label {
+  color: var(--fink-text-muted);
+  font: 700 12px/1.3 Arial, sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.refactor_store_field > select {
+  width: 100%;
+  min-height: var(--fink-tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--fink-border-strong);
+  border-radius: 10px;
+  background: rgba(6, 22, 34, .9);
+  color: var(--fink-text-primary);
+  font: 14px/1.2 Arial, sans-serif;
+}
+
+.refactor_store_readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.refactor_store_stat {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1px solid var(--fink-border);
+  border-radius: 12px;
+  background: rgba(0, 212, 255, .07);
+}
+
+.refactor_store_stat_label {
+  color: var(--fink-text-muted);
+  font: 11px/1.3 Arial, sans-serif;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.refactor_store_stat_value {
+  color: #fff3b4;
+  font: 700 20px/1.15 Georgia, serif;
+}
+
+.refactor_store_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.refactor_store_actions .refactor_audio_choice {
+  flex: 1 1 150px;
+  min-height: var(--fink-tap-min);
+  white-space: normal;
+}
+
+.refactor_store_result {
+  padding-top: 10px;
+  border-top: 1px solid rgba(110, 196, 210, .22);
+}
+
+.refactor_store_result_label {
+  margin: 0 0 4px;
+  color: var(--fink-text-muted);
+  font: 11px/1.3 Arial, sans-serif;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+/* --- Help: grouped, scannable sections --------------------------------- */
+.refactor_help_section {
+  width: min(100%, 600px);
+  margin: 0 auto 12px;
+  padding: clamp(12px, 2.6vw, 18px);
+}
+
+.refactor_help_section > h3 {
+  margin: 0 0 6px;
+  color: #fff3b4;
+  font: 700 clamp(15px, 3.2vw, 18px)/1.2 Georgia, serif;
+}
+
+.refactor_help_section > p {
+  margin: 0 0 8px;
+  /* The Help cards follow the light and dark themes, so the text inherits the
+   * card colour instead of using a fixed light-on-dark value. */
+  color: inherit;
+  font: 13.5px/1.55 Arial, sans-serif;
+}
+
+.refactor_help_section > p:last-child {
+  margin-bottom: 0;
+}
+
+.refactor_help_section ol {
+  margin: 0 0 6px;
+  padding-left: 20px;
+  color: inherit;
+  font: 13.5px/1.55 Arial, sans-serif;
+}
+
+.refactor_help_section .refactor_info_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.refactor_help_section .refactor_info_actions .refactor_mode_action {
+  flex: 1 1 160px;
+  width: auto;
+  min-height: var(--fink-tap-min);
+  text-align: center;
+}
+
+/* --- Heroes: the roster card's own actions ---------------------------- */
+.refactor_roster_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.refactor_roster_actions .refactor_mode_action {
+  flex: 1 1 160px;
+  width: auto;
+  min-height: var(--fink-tap-min);
+  text-align: center;
+}
+
+/* --- Games: the player-record utility row ----------------------------- */
+.refactor_games_utility_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(100%, 600px);
+  margin: 0 auto 14px;
+}
+
+.refactor_games_utility_row .refactor_games_utility {
+  flex: 1 1 170px;
+  width: auto;
+  min-height: var(--fink-tap-min);
+  text-align: center;
+}
+
+/* ========================================================================
+   Full-viewport behaviour for every surrounding screen
+   ======================================================================== */
+
+/* Safe areas keep the navigation and content clear of notches and gesture
+   bars on phones. */
+.refactor_app_shell {
+  padding-left: max(6px, env(safe-area-inset-left));
+  padding-right: max(6px, env(safe-area-inset-right));
+}
+
+.refactor_app_nav {
+  padding-left: max(2px, env(safe-area-inset-left));
+  padding-right: max(2px, env(safe-area-inset-right));
+}
+
+/* Every surrounding view keeps its own width, so long content reflows
+   instead of being clipped by a fixed shell width. */
+.refactor_app_view[data-app-view="home"],
+.refactor_app_view[data-app-view="games"],
+.refactor_app_view[data-app-view="hero"],
+.refactor_app_view[data-app-view="new-hero"],
+.refactor_app_view[data-app-view="settings"],
+.refactor_app_view[data-app-view="store"],
+.refactor_app_view[data-app-view="help"],
+.refactor_app_view[data-app-view="privacy"],
+.refactor_app_view[data-app-view="saved-games"],
+.refactor_app_view[data-app-view="scoreboard"],
+.refactor_app_view[data-app-view="victory-wall"],
+.refactor_app_view[data-app-view="hero-gallery"],
+.refactor_app_view[data-app-view="monster-gallery"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The shell itself never scrolls sideways. */
+.refactor_app_shell { overflow-x: hidden; }
+
+/* Buttons inside the surrounding panels wrap and stay tappable. */
+.refactor_info_actions,
+.refactor_audio_choices,
+.refactor_game_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.refactor_info_actions > .refactor_mode_action,
+.refactor_audio_choices > .refactor_audio_choice,
+.refactor_game_actions > .refactor_mode_action {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: var(--fink-tap-min);
+  white-space: normal;
+}
+
+/* Text never overflows its card. */
+.refactor_info_card,
+.refactor_settings_section,
+.refactor_store_section,
+.refactor_help_section {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* --- Narrow phones ---------------------------------------------------- */
+@media (max-width: 380px) {
+  .refactor_settings_section,
+  .refactor_store_section,
+  .refactor_help_section { padding: 11px 12px; }
+  .refactor_settings_section .refactor_audio_choice,
+  .refactor_store_actions .refactor_audio_choice,
+  .refactor_info_actions > .refactor_mode_action { flex: 1 1 100%; }
+  .refactor_store_readout { flex-direction: column; }
+  /* In a column the flex basis becomes a height, so the stat cards are
+   * released to their natural height instead of stretching. */
+  .refactor_store_stat { flex: 0 0 auto; }
+  .refactor_store_stat_value { font-size: 18px; }
+  .refactor_mode_cards { gap: 9px; }
+}
+
+/* --- Short landscape screens: the chrome must not eat the content ----- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .refactor_settings_section,
+  .refactor_store_section,
+  .refactor_help_section { margin-bottom: 8px; }
+  .refactor_mode_card { padding: 10px 12px; }
+  .refactor_app_view { max-height: 100%; overflow-y: auto; }
+}
+
+/* --- Wider screens: the cards stay readable instead of stretching ----- */
+@media (min-width: 900px) {
+  .refactor_mode_cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .refactor_settings_section,
+  .refactor_store_section,
+  .refactor_help_section,
+  .refactor_store_intro,
+  .refactor_help_intro { width: min(100%, 680px); }
+}
+
+/* ========================================================================
+   Command Interface — Home cinematic montage and the primary Journey action
+   ======================================================================== */
+
+/* The montage is the Home presentation. It keeps its own aspect ratio, never
+   covers the Home controls, and collapses to the poster on small screens. */
+.refactor_home_cinematic {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 600px);
+  margin: 0 auto;
+  padding: clamp(10px, 2.4vw, 16px);
+  border: 1px solid var(--fink-border);
+  border-radius: var(--fink-radius-lg);
+  background: var(--fink-surface-card);
+  box-shadow: var(--fink-shadow), var(--fink-shadow-inset);
+}
+
+.refactor_home_cinematic_video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--fink-radius);
+  border: 1px solid rgba(110, 196, 210, .35);
+  background: #04121d;
+  object-fit: cover;
+}
+
+.refactor_home_cinematic_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.refactor_home_cinematic_actions .refactor_mode_action {
+  flex: 0 1 auto;
+  min-height: var(--fink-tap-min);
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* The Journey action is the dominant action on the Heroes screen. */
+.refactor_hero_primary {
+  border-color: var(--fink-border-strong);
+  background: linear-gradient(160deg, rgba(13, 44, 62, .96), rgba(7, 26, 42, .96));
+}
+
+.refactor_hero_primary > h2 {
+  margin: 0 0 6px;
+  color: #fff3b4;
+  font: 700 clamp(18px, 4vw, 22px)/1.15 Georgia, serif;
+}
+
+.refactor_hero_primary .refactor_app_note {
+  margin: 0 0 12px;
+  color: var(--fink-text-secondary);
+  font: 13.5px/1.5 Arial, sans-serif;
+}
+
+.refactor_hero_primary_action {
+  width: 100%;
+  justify-content: center;
+  background: linear-gradient(#f9d75e, #e9aa18);
+  color: #1b2830;
+  border-color: var(--fink-border-strong);
+  font: 700 15px/1.2 Arial, sans-serif;
+}
+
+@media (max-width: 380px) {
+  .refactor_home_cinematic { padding: 9px 10px; }
+  .refactor_home_cinematic_actions .refactor_mode_action { flex: 1 1 100%; }
+  .refactor_hero_primary_action { font-size: 14px; }
+}
+
+/* ========================================================================
+   Day mode for the components introduced by the menu redesign.
+   ---------------------------------------------------------------------
+   The shell's light theme is expressed as `html[data-appearance="light"]`
+   overrides of the original components. The redesign added new components
+   that had no light variant, so they kept their dark palette in Day mode.
+   These rules give those components the same Day palette the shell already
+   uses for the original ones — the same attribute, the same colours, no
+   second theme system.
+
+   Scope: the surrounding interface only. No gameplay-board selector appears
+   here, so the board's appearance is unchanged in both themes.
+   ======================================================================== */
+
+html[data-appearance="light"] .refactor_app_nav {
+  background: #dfeff4;
+  border-top-color: #aac8d3;
+  border-bottom-color: #cfe4ea;
+}
+html[data-appearance="light"] .refactor_app_nav_link { color: #31586a; }
+html[data-appearance="light"] .refactor_app_nav_link.is-selected { color: #7a5a00; }
+html[data-appearance="light"] .refactor_app_nav_link.is-selected::after {
+  background: #c79a00;
+  box-shadow: none;
+}
+
+/* Destination cards (Games). */
+html[data-appearance="light"] .refactor_mode_card {
+  background: #f7fdff;
+  border-color: #278aa8;
+  color: #123f5a;
+  box-shadow: 0 6px 18px rgba(39, 138, 168, .14);
+}
+html[data-appearance="light"] .refactor_mode_card:hover,
+html[data-appearance="light"] .refactor_mode_card:focus-visible {
+  border-color: #075675;
+  box-shadow: 0 10px 24px rgba(39, 138, 168, .2), 0 0 0 1px rgba(39, 138, 168, .3);
+}
+html[data-appearance="light"] .refactor_mode_card_icon {
+  background: rgba(39, 138, 168, .10);
+  border-color: rgba(39, 138, 168, .35);
+}
+html[data-appearance="light"] .refactor_mode_card_kicker { color: #278aa8; }
+html[data-appearance="light"] .refactor_mode_card_title { color: #075675; }
+html[data-appearance="light"] .refactor_mode_card_desc { color: #526873; }
+
+/* Titles of the redesigned panels. */
+html[data-appearance="light"] .refactor_settings_title,
+html[data-appearance="light"] .refactor_store_title,
+html[data-appearance="light"] .refactor_help_title { color: #075675; }
+html[data-appearance="light"] .refactor_store_intro,
+html[data-appearance="light"] .refactor_help_intro { color: #526873; }
+/* The Games introduction sits outside the cards, so it needs the Day colour
+   as well. */
+html[data-appearance="light"] .refactor_app_view[data-app-view="games"] > .refactor_app_note { color: #526873; }
+/* The Games view carries its own backdrop, which also has to follow the
+   selected theme. */
+html[data-appearance="light"] .refactor_app_view[data-app-view="games"] {
+  background: radial-gradient(ellipse at 50% 0, rgba(39, 138, 168, .16), rgba(226, 240, 245, .5) 56%);
+}
+
+/* Settings panels. */
+html[data-appearance="light"] .refactor_settings_section {
+  background: #f7fdff;
+  border-color: #278aa8;
+  box-shadow: 0 6px 18px rgba(39, 138, 168, .14);
+}
+html[data-appearance="light"] .refactor_settings_section > h3 { color: #8a5b00; }
+html[data-appearance="light"] .refactor_settings_section > .refactor_app_note { color: #526873; }
+
+/* Store panels. */
+html[data-appearance="light"] .refactor_store_section {
+  background: #f7fdff;
+  border-color: #278aa8;
+  box-shadow: 0 6px 18px rgba(39, 138, 168, .14);
+}
+html[data-appearance="light"] .refactor_store_section > h3 { color: #8a5b00; }
+html[data-appearance="light"] .refactor_store_badge {
+  background: #fff8dc;
+  border-color: #c79a00;
+  color: #6b4e00;
+}
+html[data-appearance="light"] .refactor_store_stat {
+  background: #e6f4f8;
+  border-color: #9fc4cf;
+}
+html[data-appearance="light"] .refactor_store_stat_label { color: #526873; }
+html[data-appearance="light"] .refactor_store_stat_value { color: #7a5a00; }
+html[data-appearance="light"] .refactor_store_field > label { color: #526873; }
+html[data-appearance="light"] .refactor_store_field > select {
+  background: #ffffff;
+  border-color: #278aa8;
+  color: #123f5a;
+}
+html[data-appearance="light"] .refactor_store_result_label { color: #526873; }
+html[data-appearance="light"] .refactor_rescue_status {
+  background: #e6f4f8;
+  color: #123f5a;
+}
+html[data-appearance="light"] .refactor_rescue_keys .refactor_rescue_confirm { color: #123f5a; }
+
+/* Help sections reuse the information-card surface; only their own heading
+   colour needed correcting. */
+html[data-appearance="light"] .refactor_help_section > h3 { color: #8a5b00; }
+
+/* Heroes: the primary Journey card and the roster controls. */
+html[data-appearance="light"] .refactor_hero_primary {
+  background: #f7fdff;
+  border-color: #278aa8;
+  box-shadow: 0 6px 18px rgba(39, 138, 168, .14);
+}
+html[data-appearance="light"] .refactor_hero_primary > h2 { color: #075675; }
+html[data-appearance="light"] .refactor_hero_primary .refactor_app_note { color: #526873; }
+html[data-appearance="light"] .refactor_hero_paging button {
+  background: #0c7ea6;
+  border-color: #278aa8;
+  color: #ffffff;
+}
+html[data-appearance="light"] .refactor_hero_paging span { color: #526873; }
+
+/* Home: the cinematic montage panel. The video canvas itself stays dark,
+   because that is the picture, not the interface. */
+html[data-appearance="light"] .refactor_home_cinematic {
+  background: #f7fdff;
+  border-color: #278aa8;
+  box-shadow: 0 6px 18px rgba(39, 138, 168, .14);
+}
+html[data-appearance="light"] .refactor_home_cinematic .refactor_app_note { color: #526873; }
+html[data-appearance="light"] .refactor_home_kicker { color: #278aa8; }
+
+/* ========================================================================
+   Settings — a centred column
+   ---------------------------------------------------------------------
+   The Settings screen is a single narrow column, so its title, section
+   headings and short notes are centred, while the controls keep their own
+   alignment so they stay usable and long text stays readable. Only the
+   Settings view is affected; no other screen's alignment changes.
+   ======================================================================== */
+
+.refactor_settings_view { text-align: center; }
+.refactor_settings_view .refactor_settings_title { text-align: center; }
+.refactor_settings_view .refactor_settings_section > h3 { text-align: center; }
+.refactor_settings_view .refactor_settings_section > .refactor_app_note { text-align: center; }
+.refactor_settings_view .refactor_audio_choices { justify-content: center; }
+.refactor_settings_view .refactor_audio_choice { text-align: center; }
+.refactor_settings_view .refactor_shell_return { margin-left: auto; margin-right: auto; }
+
+/* The primary Journey action fills the width of its section at every size,
+   and never overflows it. */
+.refactor_hero_primary .refactor_info_actions { display: block; }
+.refactor_hero_primary_action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  text-align: center;
+}
+
+/* --- The selected hero chip spans the row --------------------------------
+   The roster is a three-column grid, so the selected hero's clickable chip
+   was confined to a single column while the Journey button above it filled the
+   whole card. Letting the selected chip span the row makes it exactly as wide
+   as that button at every screen size, because both sit in cards with the same
+   content width. The chip stays where it is, keeps its own click handler,
+   colours and selected-state styling, and is not moved into the information
+   pill. */
+#refactor-hero-roster .refactor_mode_action.is-active { grid-column: 1 / -1; }
+
+/* ========================================================================
+   Web alignment corrections and the unified Heroes pill
+   ---------------------------------------------------------------------
+   Every rule below is scoped to one screen or one element. Nothing here
+   touches the gameplay board, the game rules or the economy.
+   ======================================================================== */
+
+/* 1. Home — the montage status line is centred inside the montage panel. */
+#refactor-home-montage-status { text-align: center; }
+
+/* 2. Games — the heading and its supporting line are centred in the view. */
+.refactor_app_view[data-app-view="games"] > h2 { text-align: center; }
+.refactor_app_view[data-app-view="games"] > .refactor_app_note { text-align: center; }
+
+/* 4. Settings — the content of each section box is centred; form fields
+      and labels keep their own left alignment so they stay readable. */
+.refactor_settings_section { text-align: center; }
+.refactor_settings_section input,
+.refactor_settings_section select,
+.refactor_settings_section textarea,
+.refactor_settings_section label { text-align: left; }
+
+/* 5./6. Store and Help — the screen headings are centred. */
+.refactor_store_title,
+.refactor_help_title { text-align: center; }
+
+/* 3. Heroes — one unified, full-width pill holding the heading, the live
+      summary and the explanatory copy. It fills the content width of its
+      card, never more, so it cannot overflow on a narrow screen. */
+.refactor_hero_pill {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--fink-border-strong);
+  border-radius: var(--fink-radius);
+  background: rgba(0, 212, 255, .07);
+}
+.refactor_hero_pill > h2 {
+  margin: 0;
+  color: #fff3b4;
+  font: 700 clamp(17px, 3.6vw, 20px)/1.2 Georgia, serif;
+}
+.refactor_hero_pill > .refactor_app_note { margin: 0; }
+.refactor_hero_pill > .refactor_hero_summary {
+  color: var(--fink-text-primary);
+  font: 700 14px/1.3 Arial, sans-serif;
+}
+
+/* The pill follows the selected theme, like the other inner blocks. */
+html[data-appearance="light"] .refactor_hero_pill {
+  background: #e6f4f8;
+  border-color: #9fc4cf;
+}
+html[data-appearance="light"] .refactor_hero_pill > h2 { color: #075675; }
+html[data-appearance="light"] .refactor_hero_pill > .refactor_hero_summary { color: #123f5a; }

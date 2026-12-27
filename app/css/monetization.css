@@ -1,0 +1,69 @@
+.ad_slot {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 6px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 50px;
+	padding: 4px 8px;
+	border-top: 1px solid #d9e7ea;
+	background: #f7fafb;
+	color: #708088;
+	font: 11px/1.2 Arial, sans-serif;
+	letter-spacing: .04em;
+}
+.ad_slot .ad_label,
+.ad_slot .sponsor_ad_status {
+	font-size: 10px;
+	text-align: center;
+	white-space: nowrap;
+}
+.ad_slot .ad_label {
+	color: #8b6508;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+}
+.sponsor_ad_card {
+	width: 100%;
+	min-width: 0;
+	padding: 4px 8px;
+	border: 1px solid #d1ad4a;
+	border-radius: 999px;
+	background: #fff8df;
+	color: #332700;
+	font: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+	pointer-events: auto;
+}
+.sponsor_ad_card:focus-visible,
+.sponsor_ad_card:hover { box-shadow: 0 0 0 2px rgba(209,173,74,.35); }
+.journey_ad_slot {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	/* Below journey.html's own dialogs (.journey_introduction z-index 20,
+	   .journey_crossover z-index 30) so Settings-equivalent modal surfaces
+	   stay above the banner per MONETIZATION_PRD.md. */
+	z-index: 15;
+}
+body { padding-bottom: 58px; }
+html[data-appearance="dark"] .ad_slot {
+	border-top-color: #31566a;
+	background: #061b29;
+	color: #b9d5df;
+}
+html[data-appearance="dark"] .sponsor_ad_card {
+	border-color: #ffc300;
+	background: #071e2d;
+	color: #f4fbff;
+}
+@media all and (max-width: 360px) {
+	.ad_slot { grid-template-columns: auto minmax(0, 1fr); gap: 3px 6px; min-height: 54px; }
+	.ad_slot .sponsor_ad_status { grid-column: 1 / -1; }
+}

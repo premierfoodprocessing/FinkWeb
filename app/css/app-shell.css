@@ -1,0 +1,85 @@
+:root {
+	--app-action-blue: #006df0;
+	--app-action-surface: #dcecf5;
+	--app-action-border: #70ceda;
+	--app-action-shadow: 0 3px 9px rgba(16, 43, 58, .14);
+}
+
+html[data-appearance="dark"] {
+	--app-action-blue: #9debf5;
+	--app-action-surface: #123f5a;
+	--app-action-border: #9debf5;
+	--app-action-shadow: 0 3px 9px rgba(0, 0, 0, .36);
+}
+
+.app_top_action,
+.app_top_icon,
+#close-settings,
+.dialog_header_action,
+.dialog_close,
+#boards > h2 a,
+#audio > h2 a,
+#light > h2 th:last-child a {
+	box-sizing: border-box;
+	border: 1px solid var(--app-action-border) !important;
+	background: var(--app-action-surface) !important;
+	color: var(--app-action-blue) !important;
+	box-shadow: var(--app-action-shadow);
+	font-family: Arial, sans-serif !important;
+	font-weight: bold !important;
+	text-decoration: none !important;
+	cursor: pointer;
+}
+
+.app_top_action {
+	display: grid !important;
+	grid-template-rows: 20px auto;
+	place-items: center;
+	width: 82px;
+	min-width: 82px;
+	min-height: 44px;
+	margin: 0 !important;
+	padding: 3px 5px !important;
+	border-radius: 12px !important;
+	font-size: 18px !important;
+	line-height: 18px;
+}
+
+.app_top_action small { display: block; font-size: 10px; line-height: 12px; white-space: nowrap; }
+
+.app_top_icon,
+#close-settings,
+.dialog_close,
+#boards > h2 a,
+#audio > h2 a,
+#light > h2 th:last-child a {
+	display: inline-grid !important;
+	place-items: center;
+	width: 40px !important;
+	height: 40px !important;
+	min-width: 40px;
+	margin: 0 !important;
+	padding: 0 !important;
+	border-radius: 12px !important;
+	font-size: 25px !important;
+	line-height: 1;
+}
+
+.dialog_header_action {
+	display: inline-grid !important;
+	place-items: center;
+	margin: 0 !important;
+	border-radius: 12px !important;
+}
+
+.app_top_icon svg,
+#close-settings svg,
+#boards > h2 a svg,
+#audio > h2 a svg,
+#light > h2 th:last-child a svg { display: block; width: 26px !important; height: 26px !important; }
+.app_top_action:focus-visible, .app_top_icon:focus-visible, #close-settings:focus-visible, .dialog_close:focus-visible, #boards > h2 a:focus-visible, #audio > h2 a:focus-visible, #light > h2 th:last-child a:focus-visible { outline: 3px solid #ffc300; outline-offset: 3px; }
+.app_top_action:active, .app_top_icon:active, #close-settings:active, .dialog_close:active, #boards > h2 a:active, #audio > h2 a:active, #light > h2 th:last-child a:active { transform: translateY(1px); box-shadow: 0 1px 4px rgba(16, 43, 58, .18); }
+
+@media (max-width: 360px) {
+	.app_top_action { width: 72px; min-width: 72px; }
+}
