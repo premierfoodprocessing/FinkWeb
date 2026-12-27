@@ -1,0 +1,29 @@
+/* Fink deployment configuration.
+ *
+ * These are the only values the browser needs. Everything here is
+ * PUBLISHABLE: the entitlement Worker URL and the Paystack PUBLIC key. The
+ * Paystack secret key, the session secret and the reward-verification secret
+ * live only in the Worker's secret bindings and are never sent to a browser.
+ *
+ * The deployment fills these in (or overrides window.FINK_MONETIZATION before
+ * this file loads). Empty values leave the Store on its local test rig, so an
+ * unconfigured build never pretends a payment or an advert happened.
+ */
+(function (root) {
+  "use strict";
+
+  root.FINK_MONETIZATION = Object.assign({
+    // The entitlement Worker, for example https://fink-entitlement-api.<sub>.workers.dev
+    workerUrl: "",
+    // The Paystack TEST public key. Publishable; the secret key stays on the Worker.
+    paystackPublicKey: "",
+    // The address Paystack sends the receipt to.
+    customerEmail: "",
+    // The rewarded advertisement unit, once an advertisement provider is chosen.
+    rewardedAdUnitId: ""
+  }, root.FINK_MONETIZATION || {});
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = root.FINK_MONETIZATION;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
